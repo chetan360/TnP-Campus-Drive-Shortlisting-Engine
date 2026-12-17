@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { apiUrl } from "../api";
 
 export default function Dashboard({
   currentUser,
@@ -226,7 +227,9 @@ export default function Dashboard({
                               <i className="fa-solid fa-pen"></i>
                             </Link>
                             <form
-                              action={`/drives/${drive._id}?_method=DELETE`}
+                              action={apiUrl(
+                                `/drives/${drive._id}?_method=DELETE`,
+                              )}
                               method="POST"
                               className="inline"
                               onSubmit={(event) => {

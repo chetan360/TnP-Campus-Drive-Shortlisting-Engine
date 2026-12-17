@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { apiUrl } from "../api";
 
 export default function Navbar({ currentUser }) {
   const [open, setOpen] = React.useState(false);
@@ -85,7 +86,11 @@ export default function Navbar({ currentUser }) {
                   </div>
                 </li>
                 <li className="nav-item">
-                  <form action="/auth/logout" method="POST" className="inline">
+                  <form
+                    action={apiUrl("/auth/logout")}
+                    method="POST"
+                    className="inline"
+                  >
                     <button
                       className="btn btn-sm btn-outline-secondary btn-pill px-4"
                       type="submit"

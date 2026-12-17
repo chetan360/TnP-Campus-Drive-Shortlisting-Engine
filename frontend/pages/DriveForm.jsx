@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { apiUrl } from "../api";
 
 export default function DriveForm({ drive }) {
   return (
@@ -43,7 +44,9 @@ export default function DriveForm({ drive }) {
             </div>
 
             <form
-              action={drive ? `/drives/${drive._id}?_method=PUT` : "/drives"}
+              action={apiUrl(
+                drive ? `/drives/${drive._id}?_method=PUT` : "/drives",
+              )}
               method="POST"
               className="needs-validation"
               noValidate

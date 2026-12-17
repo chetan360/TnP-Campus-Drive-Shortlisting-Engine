@@ -1,6 +1,7 @@
 import React from "react";
 import ExportShortlist from "../components/ExportShortlist";
 import { Link } from "react-router-dom";
+import { apiFetch, apiUrl } from "../api";
 
 export default function Shortlist({
   drives,
@@ -21,7 +22,7 @@ export default function Shortlist({
     }
     setRunning(true);
     try {
-      const response = await fetch("/shortlist", {
+      const response = await apiFetch("/shortlist", {
         method: "POST",
         headers: { Accept: "application/json" },
         body: new URLSearchParams(new FormData(form)),
@@ -76,7 +77,7 @@ export default function Shortlist({
         </h5>
 
         <form
-          action="/shortlist"
+          action={apiUrl("/shortlist")}
           method="POST"
           id="shortlistForm"
           onSubmit={runShortlisting}

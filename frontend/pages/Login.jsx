@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { apiUrl } from "../api";
 
 export default function Login() {
   return (
@@ -18,7 +19,7 @@ export default function Login() {
           Welcome back! Please sign in to continue
         </p>
 
-        <a href="/auth/google" className="google-clerk-btn mb-2">
+        <a href={apiUrl("/auth/google")} className="google-clerk-btn mb-2">
           <span className="last-used-pill">Last used</span>
 
           <svg className="google-icon-svg" viewBox="0 0 24 24">
@@ -48,7 +49,7 @@ export default function Login() {
 
         <form
           className="needs-validation"
-          action="/auth/login"
+          action={apiUrl("/auth/login")}
           method="POST"
           noValidate
         >

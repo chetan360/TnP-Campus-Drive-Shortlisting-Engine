@@ -14,6 +14,11 @@ module.exports = function renderReact(res, page, data = {}) {
 
   if (reqAcceptsJson(res.req)) return res.json(payload);
 
+  const frontendUrl = process.env.FRONTEND_URL?.replace(/\/$/, "");
+  if (frontendUrl) {
+    return res.redirect(`${frontendUrl}${res.req.originalUrl}`);
+  }
+
   return res.sendFile(path.join(__dirname, "..", "public", "index.html"));
 };
 

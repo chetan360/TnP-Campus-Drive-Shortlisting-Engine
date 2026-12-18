@@ -1,6 +1,7 @@
 import React, { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import MarkdownRenderer from "../components/MarkdownRenderer";
+import { apiUrl } from "../api";
 
 const starterContent = `# Company and Role Interview Experience
 
@@ -122,7 +123,7 @@ export default function InterviewExperienceForm() {
       </div>
 
       <form
-        action="/experiences"
+        action={apiUrl("/experiences")}
         method="POST"
         className="needs-validation experience-form"
         noValidate

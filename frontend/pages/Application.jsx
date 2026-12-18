@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { apiUrl } from "../api";
 
 export default function Application({ drive }) {
   return (
@@ -34,7 +35,7 @@ export default function Application({ drive }) {
             </div>
 
             <form
-              action={`/drive/apply/${drive._id}`}
+              action={apiUrl(`/drive/apply/${drive._id}`)}
               method="POST"
               className="needs-validation"
               noValidate

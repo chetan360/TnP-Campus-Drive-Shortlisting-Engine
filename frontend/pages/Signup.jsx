@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { apiFetch, apiUrl } from "../api";
 
 export default function Signup() {
   const [username, setUsername] = useState("");
@@ -26,7 +27,7 @@ export default function Signup() {
     const timer = setTimeout(async () => {
       setUsernameStatus({ state: "checking", message: "Checking username…" });
       try {
-        const response = await fetch(
+        const response = await apiFetch(
           `/auth/check-username?username=${encodeURIComponent(trimmedUsername)}`,
           { signal: controller.signal },
         );
@@ -71,7 +72,7 @@ export default function Signup() {
           Welcome! Please fill in your details to continue
         </p>
 
-        <a href="/auth/google" className="google-clerk-btn mb-2">
+        <a href={apiUrl("/auth/google")} className="google-clerk-btn mb-2">
           <span className="last-used-pill">Last used</span>
 
           <svg className="google-icon-svg" viewBox="0 0 24 24">
@@ -101,7 +102,7 @@ export default function Signup() {
 
         <form
           className="needs-validation"
-          action="/auth/signup"
+          action={apiUrl("/auth/signup")}
           method="POST"
           noValidate
         >

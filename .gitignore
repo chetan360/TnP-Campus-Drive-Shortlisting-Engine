@@ -1,3 +1,13 @@
+# Dependencies
 node_modules/
+
+# Local credentials and environment settings (keep examples tracked)
 .env
+.env.*
+!.env.example
+
+# Local database, builds and logs
 data/
+frontend/dist/
+.vercel/
+npm-debug.log*

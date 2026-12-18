@@ -7,10 +7,49 @@ const methodOverride = require("method-override");
 const flash = require("connect-flash");
 require("dotenv").config();
 
+const frontendUrl = process.env.FRONTEND_URL?.replace(/\/$/, "");
+const allowedOrigins = (process.env.CORS_ORIGIN || "")
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/$/, ""))
+  .filter(Boolean);
+
+if (process.env.NODE_ENV === "production") {
+  app.set("trust proxy", 1);
+}
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(methodOverride("_method"));
 app.use(express.static(path.join(__dirname, "public"), { index: false }));
+
+app.use((req, res, next) => {
+  const origin = req.get("Origin")?.replace(/\/$/, "");
+  if (origin && allowedOrigins.includes(origin)) {
+    res.header("Access-Control-Allow-Origin", origin);
+    res.header("Access-Control-Allow-Credentials", "true");
+    res.header("Vary", "Origin");
+    res.header("Access-Control-Allow-Headers", "Content-Type, Accept");
+    res.header("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
+  }
+  if (req.method === "OPTIONS") return res.sendStatus(204);
+  return next();
+});
+
+app.use((req, res, next) => {
+  if (!frontendUrl) return next();
+  const redirect = res.redirect.bind(res);
+  res.redirect = (statusOrUrl, maybeUrl) => {
+    const status = typeof statusOrUrl === "number" ? statusOrUrl : 302;
+    const url = typeof statusOrUrl === "number" ? maybeUrl : statusOrUrl;
+    const destination = url?.startsWith("/") ? `${frontendUrl}${url}` : url;
+    return redirect(status, destination);
+  };
+  return next();
+});
+
+app.get("/health", (req, res) => {
+  res.status(200).json({ status: "ok" });
+});
 
 const session = require("express-session");
 const MongoStore = require("connect-mongo");
@@ -61,6 +100,8 @@ const sessionOptions = {
     expires: Date.now() + 1000 * 60 * 60 * 24 * 7,
     maxAge: 1000 * 60 * 60 * 24 * 7,
     httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
   },
 };
 
@@ -155,6 +196,15 @@ app.post("/drive/apply/:id", submitApplication);
 
 // Admin dashboard shortcut route
 app.get("/admin/dashboard", isLoggedIn, getAdminDashboard);
+
+// Browser routes are handled by React Router after Express serves the SPA shell.
+app.get("/favicon.ico", (req, res) => res.status(204).end());
+app.get("*", (req, res, next) => {
+  if (!path.extname(req.path) && req.accepts("html")) {
+    return res.sendFile(path.join(__dirname, "public", "index.html"));
+  }
+  return next();
+});
 
 // 404 Catch-all handler
 app.all("*", (req, res, next) => {

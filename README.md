@@ -1,173 +1,185 @@
 # CampusFlow — TnP Campus Drive Shortlisting Engine
 
-A full-stack placement drive and shortlisting workflow built with **Node.js, Express.js, MongoDB/Mongoose, React, React Router DOM, and Tailwind CSS**.
+CampusFlow helps students discover campus drives and apply, while TnP coordinators manage drives and shortlist eligible candidates.
 
-Students can browse active campus drives and apply with validated profiles. Placement administrators (TnP cell) log in securely, manage company drives (CRUD), define academic criteria cutoffs, and instantly screen and rank eligible candidates.
+## Features
 
----
+- Coordinator registration and login, with username availability checks.
+- Campus drive management, student applications, and results.
+- Candidate shortlisting by academic criteria, with Excel export.
+- Public interview experiences with a Markdown editor.
 
-## Implemented Features
+**Stack:** React, React Router, Tailwind CSS, Node.js, Express, and MongoDB.
 
-### 1. Authentication & Security
-- **Admin Sign Up & Login**: Secure password authentication using PBKDF2 hashing (`crypto.pbkdf2Sync`) and timing-safe equality checks.
-- **Session Management**: Session persistence using `express-session` with MongoDB session store (`connect-mongo`).
-- **OAuth 2.0 Ready**: Google Strategy integration via `passport-google-oauth20`.
-- **Role-based Protection**: `isLoggedIn` middleware safeguarding administrative routes.
+## Folder structure
 
-### 2. Campus Drive Management (Admin Dashboard)
-- **Show All Drives (`GET /drives`)**: Public catalog of active company drives showing role, compensation package, deadline, criteria, and direct application links.
-- **Admin Dashboard (`GET /admin/dashboard`)**: Metric overview (total drives, active drives, total students) and tabular drive manager.
-- **Create Drive (`GET /drives/new`, `POST /drives`)**: Form with validation for company details and academic criteria.
-- **Update Drive (`GET /drives/:id/edit`, `PUT /drives/:id`)**: Edit existing drive criteria, package, deadline, and descriptions.
-- **Delete Drive (`DELETE /drives/:id`)**: Remove drive records and clean up associated references.
+```text
+.
+├── backend/
+│   ├── controllers/
+│   │   ├── driveController.js
+│   │   └── shortlistController.js
+│   ├── models/
+│   │   ├── Company.js
+│   │   ├── InterviewExperience.js
+│   │   ├── Student.js
+│   │   └── user.js
+│   ├── public/                Built frontend for local Node.js setup
+│   │   ├── assets/
+│   │   │   ├── app.css
+│   │   │   └── app.js
+│   │   └── index.html
+│   ├── routes/
+│   │   ├── auth.js
+│   │   ├── drive.js
+│   │   ├── experience.js
+│   │   └── shortlist.js
+│   ├── utils/
+│   │   ├── ExpressError.js
+│   │   ├── renderReact.js
+│   │   ├── usernameBloomFilter.js
+│   │   └── wrapAsync.js
+│   ├── .dockerignore
+│   ├── .env.example           Backend environment template
+│   ├── app.js                 Express entry point
+│   ├── Dockerfile
+│   ├── middleware.js
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── seeds.js               Optional sample data
+│   └── test-integration.js
+├── frontend/
+│   ├── components/
+│   │   ├── ExportShortlist.jsx
+│   │   ├── Flash.jsx
+│   │   ├── Footer.jsx
+│   │   ├── MarkdownRenderer.jsx
+│   │   └── Navbar.jsx
+│   ├── pages/
+│   │   ├── Application.jsx
+│   │   ├── Dashboard.jsx
+│   │   ├── DriveCatalog.jsx
+│   │   ├── DriveForm.jsx
+│   │   ├── DriveShortlist.jsx
+│   │   ├── ErrorPage.jsx
+│   │   ├── Home.jsx
+│   │   ├── InterviewExperienceDetail.jsx
+│   │   ├── InterviewExperienceForm.jsx
+│   │   ├── InterviewExperiences.jsx
+│   │   ├── Login.jsx
+│   │   ├── Results.jsx
+│   │   ├── Shortlist.jsx
+│   │   └── Signup.jsx
+│   ├── .dockerignore
+│   ├── api.js                 Backend URL helper
+│   ├── base.css
+│   ├── build.cjs              Frontend build script
+│   ├── Dockerfile
+│   ├── exportShortlist.js
+│   ├── index.html
+│   ├── main.jsx               React entry point and routes
+│   ├── nginx.conf             Local Docker reverse proxy
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── style.css
+│   ├── tailwind.config.js
+│   └── vercel.json            Vercel configuration
+├── .env.example               Docker Compose environment template
+├── .gitignore
+├── docker-compose.yml         Local MongoDB, backend, and frontend services
+├── LICENSE
+└── README.md
+```
 
-### 3. Student Application & Verification
-- **Application Portal (`GET /drives/:id/apply`, `POST /drives/:id/apply`)**: Validate student details (10th %, 12th %, UG CGPA, PG CGPA, active backlogs, resume link) and associate applicants with specific company drives.
-- **Drive Results (`GET /drives/results`)**: Public portal to track status and progress of ongoing and concluded drives.
+## Setup and run with Docker
 
-### 4. Automated Shortlisting Engine
-- **Drive-Specific Shortlist (`GET /drives/:id/shortlist`)**: One-click screening from the dashboard to filter and rank candidates who meet a drive's specific criteria.
-- **Interactive Shortlisting Tool (`GET /shortlist`, `POST /shortlist`)**: Dynamic cutoff filter with quick-autofill from existing drives or custom cutoff criteria.
-- **JSON API Responses**: Page data and shortlist results are available to the React frontend through JSON responses requested with `Accept: application/json`.
-- **Spreadsheet Export**: Download shortlisted candidates as an Excel workbook and import the file into Google Sheets.
+**Prerequisite:** Install and start Docker Desktop with Docker Compose. Run the following commands from the project root in PowerShell.
 
----
+1. Create the Compose environment file if you do not already have one:
 
-## Setup and Run Guide
+   ```powershell
+   Copy-Item .env.example .env
+   ```
 
-### Prerequisites
+   Set a unique `SECRET` in `.env`. Google OAuth settings are optional. Keep `.env` private.
 
-- Node.js 18 or newer
-- MongoDB running locally on port 27017
-- npm
+2. Build and start the services:
 
-### 1. Clone and enter the project
+   ```powershell
+   docker compose up -d --build
+   docker compose ps
+   ```
 
-~~~powershell
-cd "F:\TnP Campus Drive Shortlisting Engine"
-~~~
+3. Open [http://localhost:3000](http://localhost:3000).
 
-Use the project directory that contains app.js if you cloned it somewhere else.
+Compose starts MongoDB, the Express backend, and the React frontend. MongoDB is available on your computer at `127.0.0.1:27018`; containers connect to it at `mongo:27017`. Its data is stored in the `mongo_data` volume. This Compose configuration is for local development, not public production deployment.
 
-### 2. Configure environment variables
+Useful commands:
 
-Create or update the root .env file:
+```powershell
+docker compose logs -f            # View logs
+docker compose stop               # Stop containers
+docker compose start              # Restart stopped containers
+docker compose down               # Remove containers; keep the database volume
+```
 
-~~~env
-DB_URL=mongodb://127.0.0.1:27017/TnP
-SECRET=replace-with-a-long-random-secret
+After changing code or Docker configuration, use `docker compose up -d --build` again. Do not add `-v` to `docker compose down` unless you intend to delete the database volume.
 
-# Optional Google OAuth configuration
-GOOGLE_CLIENT_ID=your-google-client-id
-GOOGLE_CLIENT_SECRET=your-google-client-secret
-GOOGLE_CALLBACK_URL=http://localhost:3000/auth/google/callback
-~~~
+If port `3000` or `27018` is already in use, stop the conflicting service or change the corresponding host port in `docker-compose.yml`.
 
-Keep .env private and do not commit real credentials.
+## Run the app locally
 
-### 3. Start MongoDB
+**Prerequisites:** Node.js 18 or newer, npm, and MongoDB. Run the commands from the project root.
 
-If MongoDB is installed as a Windows service:
+1. Create the backend environment file if it does not already exist:
 
-~~~powershell
-net start MongoDB
-~~~
+   ```powershell
+   Copy-Item backend/.env.example backend/.env
+   ```
 
-To start a local MongoDB instance manually on Windows:
+   Set a unique `SECRET` in `backend/.env`. If using the Compose MongoDB container, set:
 
-~~~powershell
-mkdir data\db -Force
-mongod --dbpath ".\data\db"
-~~~
+   ```env
+   DB_URL=mongodb://127.0.0.1:27018/TnP
+   ```
 
-Keep the MongoDB terminal running.
+2. Start MongoDB. To run only MongoDB in Docker:
 
-### 4. Install backend dependencies
+   ```powershell
+   docker compose up -d mongo
+   ```
 
-Open a second terminal in the project root:
+   Alternatively, use an existing MongoDB server and set `DB_URL` to its address.
 
-~~~powershell
-npm ci
-~~~
+3. Install dependencies, build React, and start Express:
 
-### 5. Install and build the React frontend
+   ```powershell
+   npm ci --prefix backend
+   npm ci --prefix frontend
+   npm run build --prefix frontend
+   npm start --prefix backend
+   ```
 
-The frontend is a standalone React application in frontend/. React is compiled into public/index.html and public/assets/, which Express serves as static files.
+4. Open [http://localhost:3000](http://localhost:3000). Rebuild the frontend after changing React or frontend styles.
 
-~~~powershell
-npm ci --prefix frontend
-npm run build --prefix frontend
-~~~
+## Optional sample data
 
-Run the build again after changing React components, Tailwind styles, or frontend routing.
+**The seed script deletes existing users, drives, students, and interview experiences** in the configured database before adding sample data. Use it only with a disposable database.
 
-### 6. Seed sample data (optional)
+For Docker Compose:
 
-This creates sample drives, students, and the default administrator account. It clears existing records in the configured database, so skip this command when you need to preserve data.
+```powershell
+docker compose run --rm backend npm run seed
+```
 
-~~~powershell
-npm run seed
-~~~
+For a local backend:
 
-Default administrator credentials:
+```powershell
+npm run seed --prefix backend
+```
 
-- Username: admin
-- Password: admin123
+The sample coordinator credentials are `admin` / `admin123`; use them only for local testing.
 
-### 7. Start the application
+## License
 
-~~~powershell
-npm start
-~~~
-
-Open [http://localhost:3000](http://localhost:3000) in your browser. Express serves the React frontend and continues to handle authentication, form submissions, redirects, and database operations.
-
-### 8. Run the integration tests
-
-Make sure MongoDB is available, then run:
-
-~~~powershell
-npm test
-~~~
-
-## Frontend Development Notes
-
-- React entry point: frontend/main.jsx
-- React pages: frontend/pages/
-- Shared components: frontend/components/
-- Tailwind input and compatibility styles: frontend/base.css and frontend/style.css
-- Frontend build script: frontend/build.cjs
-- React shell: public/index.html
-- Compiled browser assets: public/assets/app.js and public/assets/app.css
-- Express backend entry point: app.js
-- API and page data bridge: utils/renderReact.js
-- Excel export utility: frontend/exportShortlist.js
-
-There are no EJS templates. Express returns JSON page data to React Router requests and serves the React shell for direct browser navigation. React Router DOM handles client-side navigation while the existing authentication, forms, redirects, and database workflows remain available. Shortlist pages can download the visible candidate results as an Excel workbook for later import into Google Sheets.
-
----
-## Route Overview
-
-The browser uses the routes below through React Router DOM. Requests with `Accept: application/json` receive the page data used by React. Direct browser navigation receives the React application shell.
-
-| Method     | Route                       | Purpose                                        | Access       |
-| ---------- | --------------------------- | ---------------------------------------------- | ------------ |
-| `GET`      | `/`                         | Landing page with navigation cards             | Public       |
-| `GET`      | `/drives`                   | Catalog of active campus drives                | Public       |
-| `GET`      | `/drives/results`           | Status & results of placement drives           | Public       |
-| `GET`      | `/drives/:id/apply`         | Student application form for a specific drive  | Public       |
-| `POST`     | `/drives/:id/apply`         | Submit student application                     | Public       |
-| `GET`      | `/auth/login`               | Admin login form                               | Public       |
-| `POST`     | `/auth/login`               | Authenticate admin credentials                 | Public       |
-| `GET`      | `/auth/signup`              | Admin signup form                              | Public       |
-| `POST`     | `/auth/signup`              | Register new admin                             | Public       |
-| `POST`     | `/auth/logout`              | End admin session                              | Signed in    |
-| `GET`      | `/admin/dashboard`          | Admin dashboard (overview metrics & CRUD table)| Signed in    |
-| `GET`      | `/drives/new`               | Form to create new campus drive                | Signed in    |
-| `POST`     | `/drives`                   | Store new campus drive                         | Signed in    |
-| `GET`      | `/drives/:id/edit`          | Form to edit campus drive                      | Signed in    |
-| `PUT`      | `/drives/:id`               | Update existing campus drive                   | Signed in    |
-| `DELETE`   | `/drives/:id`               | Delete a campus drive                          | Signed in    |
-| `GET`      | `/drives/:id/shortlist`     | View shortlisted candidates for a drive        | Signed in    |
-| `GET`      | `/shortlist`                | Interactive shortlisting filter engine         | Signed in    |
-| `POST`     | `/shortlist`                | Run shortlisting filter and return JSON results | Signed in    |
+This project is licensed under the [MIT License](LICENSE).

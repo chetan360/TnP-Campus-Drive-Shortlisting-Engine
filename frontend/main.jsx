@@ -22,6 +22,7 @@ import DriveCatalog from "./pages/DriveCatalog";
 import Home from "./pages/Home";
 import Application from "./pages/Application";
 import Login from "./pages/Login";
+import { apiFetch } from "./api";
 import InterviewExperiences from "./pages/InterviewExperiences";
 import InterviewExperienceForm from "./pages/InterviewExperienceForm";
 import InterviewExperienceDetail from "./pages/InterviewExperienceDetail";
@@ -45,11 +46,18 @@ const routes = [
 ];
 
 async function loadPage({ request }) {
-  const response = await fetch(request.url, {
+  const requestUrl = new URL(request.url);
+  const response = await apiFetch(
+    `${requestUrl.pathname}${requestUrl.search}`,
+    {
     signal: request.signal,
     cache: "no-store",
     headers: { Accept: "application/json" },
-  });
+    },
+  );
+  if (response.status === 401) {
+    throw redirect("/auth/login");
+  }
   const page = await response.json();
   if (response.redirected && response.url !== request.url) {
     const url = new URL(response.url);

@@ -2,6 +2,8 @@ services:
   mongo:
     image: mongo:8.0
     restart: unless-stopped
+    ports:
+      - "127.0.0.1:27018:27017"
     volumes:
       - mongo_data:/data/db
     healthcheck:
@@ -16,7 +18,9 @@ services:
       dockerfile: Dockerfile
     restart: unless-stopped
     environment:
-      NODE_ENV: production
+      # Local HTTP requires non-secure session cookies; do not use this setting
+      # for an internet-facing deployment.
+      NODE_ENV: development
       PORT: 3000
       DB_URL: mongodb://mongo:27017/TnP
       SECRET: ${SECRET:-change-this-compose-secret}

@@ -6,7 +6,8 @@ COPY package*.json ./
 RUN npm ci
 
 COPY . .
-RUN BUILD_TARGET=standalone npm run build
+ENV BUILD_TARGET=standalone
+RUN npm run build
 
 FROM nginx:1.27-alpine
 

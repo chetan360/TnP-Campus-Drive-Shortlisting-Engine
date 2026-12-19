@@ -52,7 +52,7 @@ export default function Application({ drive }) {
                   id="name"
                   name="name"
                   required
-                  placeholder="e.g. Chetan Sharma"
+                  placeholder="e.g. Chetan Mankar"
                 />
               </div>
 

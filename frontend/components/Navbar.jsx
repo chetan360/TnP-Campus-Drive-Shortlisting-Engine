@@ -46,9 +46,23 @@ export default function Navbar({ currentUser }) {
               </Link>
             </li>
             <li className="nav-item">
+              <Link className="nav-link" to="/readiness">
+                <i className="fa-solid fa-compass me-1"></i> Readiness
+              </Link>
+            </li>
+            <li className="nav-item">
               <Link className="nav-link" to="/experiences">
                 Interview Stories
               </Link>
+            </li>
+            <li className="nav-item">
+              <button
+                className="nav-link nav-feedback"
+                type="button"
+                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              >
+                <i className="fa-regular fa-message me-1"></i> Feedback
+              </button>
             </li>
             {currentUser ? (
               <>

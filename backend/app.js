@@ -62,6 +62,8 @@ const authRouter = require("./routes/auth");
 const shortlistingRouter = require("./routes/shortlist");
 const driveRouter = require("./routes/drive");
 const experienceRouter = require("./routes/experience");
+const chatRouter = require("./routes/chat");
+const readinessRouter = require("./routes/readiness");
 const { getAdminDashboard, submitApplication } = require("./controllers/driveController");
 const { isLoggedIn, saveRedirectUrl } = require("./middleware");
 const ExpressError = require("./utils/ExpressError");
@@ -187,6 +189,8 @@ app.use("/auth", authRouter);
 app.use("/shortlist", shortlistingRouter);
 app.use("/drives", driveRouter);
 app.use("/experiences", experienceRouter);
+app.use("/chat", chatRouter);
+app.use("/readiness", readinessRouter);
 
 // Drive route aliases
 app.get("/drive/apply", (req, res) => res.redirect("/drives"));

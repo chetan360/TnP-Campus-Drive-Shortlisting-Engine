@@ -26,6 +26,8 @@ import { apiFetch } from "./api";
 import InterviewExperiences from "./pages/InterviewExperiences";
 import InterviewExperienceForm from "./pages/InterviewExperienceForm";
 import InterviewExperienceDetail from "./pages/InterviewExperienceDetail";
+import ZeroTwoChat from "./components/ZeroTwoChat";
+import Readiness from "./pages/Readiness";
 
 const routes = [
   ["/", Home],
@@ -35,6 +37,7 @@ const routes = [
   ["/drives", DriveCatalog],
   ["/drives/new", DriveForm],
   ["/drives/results", Results],
+  ["/readiness", Readiness],
   ["/drives/:id/edit", DriveForm],
   ["/drives/:id/apply", Application],
   ["/drives/:id/shortlist", DriveShortlist],
@@ -90,6 +93,7 @@ function Layout({ component }) {
         </div>
       </main>
       <Footer />
+      <ZeroTwoChat />
       <ScrollRestoration />
     </React.Fragment>
   );

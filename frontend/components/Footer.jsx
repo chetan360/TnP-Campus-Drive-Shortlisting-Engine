@@ -20,13 +20,6 @@ export default function Footer() {
         </div>
       </footer>
 
-      <div
-        className="feedback-pill"
-        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-      >
-        <i className="fa-regular fa-message me-1 text-primary"></i>
-        <span>Feedback</span>
-      </div>
     </>
   );
 }

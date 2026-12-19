@@ -8,6 +8,8 @@ CampusFlow helps students discover campus drives and apply, while TnP coordinato
 - Campus drive management, student applications, and results.
 - Candidate shortlisting by academic criteria, with Excel export.
 - Public interview experiences with a Markdown editor.
+- Placement Readiness Twin: students can compare their academic profile with active drives, see exact eligibility gaps, and receive practical next steps. The profile is evaluated in the browser request and is not stored.
+- Zero Two: a public Gemini and MongoDB hybrid-RAG assistant for drive and interview-experience questions, with source links and temporary browser-only chat history.
 
 **Stack:** React, React Router, Tailwind CSS, Node.js, Express, and MongoDB.
 
@@ -129,7 +131,7 @@ If port `3000` or `27018` is already in use, stop the conflicting service or cha
 
 ## Run the app locally
 
-**Prerequisites:** Node.js 18 or newer, npm, and MongoDB. Run the commands from the project root.
+**Prerequisites:** Node.js 20 or newer, npm, and MongoDB. Run the commands from the project root.
 
 1. Create the backend environment file if it does not already exist:
 
@@ -179,6 +181,40 @@ npm run seed --prefix backend
 ```
 
 The sample coordinator credentials are `admin` / `admin123`; use them only for local testing.
+
+## Zero Two chatbot
+
+Zero Two is the public CampusFlow assistant. It answers questions using campus-drive details and public interview experiences. It does not retrieve student applications, resumes, email addresses, or shortlisting data. Chat messages are kept only in the visitor's browser session.
+
+Configure these backend variables in `backend/.env`:
+
+```env
+AI_PROVIDER=gemini
+AI_MODEL=gemini-3.5-flash-lite
+AI_API_KEY=your-gemini-api-key
+AI_EMBEDDING_MODEL=gemini-embedding-001
+AI_VECTOR_INDEX=zero_two_vector_index
+AI_EMBEDDING_DIMENSIONS=3072
+```
+
+Install the chatbot dependencies and create the Atlas indexes once:
+
+```powershell
+npm install --prefix backend
+npm run rag:index --prefix backend
+```
+
+The index command creates the regular MongoDB text index and the Atlas Vector Search index. Atlas can take a few minutes to make a new vector index queryable. Until then, Zero Two continues with the text-search part of hybrid retrieval.
+
+## Placement Readiness Twin
+
+Open `/readiness` to use the public Drive Fit Simulator. A student enters 10th and 12th percentages, UG and PG CGPA, and active backlogs. CampusFlow compares that profile against active drive criteria and groups results into:
+
+- **Eligible now**: every listed criterion is met.
+- **Almost eligible**: only one criterion is missing.
+- **Explore other drives**: the drive has more than one gap.
+
+Every drive card shows the exact required value and the student's entered value. The form data is never saved to MongoDB, and this feature does not predict placement outcomes.
 
 ## License
 

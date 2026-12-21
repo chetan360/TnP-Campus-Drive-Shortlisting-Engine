@@ -1,27 +1,13 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { apiUrl } from "../api";
+import AuthShell from "../components/AuthShell";
 
 export default function Login() {
   return (
-    <div className="clerk-auth-container">
-      <div className="clerk-auth-card">
-        <Link to="/" className="clerk-close-btn" title="Close and return home">
-          <i className="fa-solid fa-xmark"></i>
-        </Link>
-
-        <div className="clerk-sunburst">
-          <i className="fa-solid fa-sun-plant-wilt"></i>
-        </div>
-
-        <h2 className="clerk-title">Sign in to TnP Engine</h2>
-        <p className="clerk-subtitle">
-          Welcome back! Please sign in to continue
-        </p>
+    <AuthShell mode="login">
 
         <a href={apiUrl("/auth/google")} className="google-clerk-btn mb-2">
-          <span className="last-used-pill">Last used</span>
-
           <svg className="google-icon-svg" viewBox="0 0 24 24">
             <path
               fill="#4285F4"
@@ -63,6 +49,7 @@ export default function Login() {
               className="form-control"
               id="username"
               required
+              autoComplete="username"
               placeholder="Enter your username"
             />
           </div>
@@ -77,13 +64,14 @@ export default function Login() {
               className="form-control"
               id="password"
               required
+              autoComplete="current-password"
               placeholder="Enter your password"
             />
           </div>
 
           <button type="submit" className="clerk-submit-btn mt-6">
-            <span>Continue</span>
-            <i className="fa-solid fa-play" style={{ fontSize: "0.65rem" }}></i>
+            <span>Sign in</span>
+            <i className="fa-solid fa-arrow-right" aria-hidden="true"></i>
           </button>
 
           <div className="clerk-auth-footer">
@@ -99,11 +87,10 @@ export default function Login() {
               style={{ fontSize: "0.7rem" }}
             ></i>
             <span>
-              Secured by <strong>TnP Portal</strong>
+              <strong>CampusFlow</strong> coordinator access
             </span>
           </div>
         </form>
-      </div>
-    </div>
+    </AuthShell>
   );
 }

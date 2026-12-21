@@ -28,6 +28,10 @@ import InterviewExperienceForm from "./pages/InterviewExperienceForm";
 import InterviewExperienceDetail from "./pages/InterviewExperienceDetail";
 import ZeroTwoChat from "./components/ZeroTwoChat";
 import Readiness from "./pages/Readiness";
+import { syncMotionPreference } from "./motion";
+
+syncMotionPreference();
+window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", syncMotionPreference);
 
 const routes = [
   ["/", Home],
@@ -75,7 +79,7 @@ function validate(event) {
   form.classList.add("was-validated");
   if (!form.checkValidity()) {
     event.preventDefault();
-    form.querySelector(":invalid")?.focus();
+    form.reportValidity();
   }
 }
 
@@ -83,17 +87,18 @@ function Layout({ component }) {
   const { page, data, messages, currentUser } = useLoaderData();
   const location = useLocation();
   const Page = page === "ErrorPage" ? ErrorPage : component;
+  const isAuth = Page === Login || Page === Signup;
   return (
-    <React.Fragment key={location.key}>
-      <Navbar currentUser={currentUser} />
-      <main className="grow flex flex-col" onSubmit={validate}>
-        <div className="page-container my-auto grow flex flex-col">
+    <React.Fragment key={location.pathname}>
+      <Navbar currentUser={currentUser} isHome={Page === Home} />
+      <main id="main-content" className={`grow flex flex-col ${Page === Home ? "cf-home-main" : isAuth ? "cf-auth-main" : "cf-interior-main"}`} onSubmit={validate}>
+        <div className={`${Page === Home || isAuth ? "cf-home-container" : "page-container my-auto"} grow flex flex-col`}>
           <Flash messages={messages} />
           <Page {...data} currentUser={currentUser} />
         </div>
       </main>
       <Footer />
-      <ZeroTwoChat />
+      {Page === Home && <ZeroTwoChat />}
       <ScrollRestoration />
     </React.Fragment>
   );

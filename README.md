@@ -4,6 +4,32 @@ CampusFlow helps students discover campus drives and apply, while TnP coordinato
 
 ## Features
 
+CampusFlow's responsive public interface is a single scrolling page with anchor navigation for campus drives, readiness, results and interview stories. Each section loads actual data from its existing backend route and can retry independently if loading fails. Existing direct URLs, application forms, story details and coordinator tools remain available. The navigation highlights the visible section. The hero keeps its primary message and actions stable, with three user-selected placement journeys and motion controls. Animations respect the visitor's reduced-motion preference.
+
+### Motion design reference
+
+The visual reference, [KT12 Digital](https://kt12.co.uk/), was reviewed at multiple animation phases. CampusFlow adapts those principles with its own UI and content: masked text entrances, sequential journey-card reveals and scroll-triggered transitions. Motion is deliberately restrained around operational screens; the landing-page message and actions do not auto-rotate. No reference-site artwork or source code is reused.
+
+- Drive discovery: search by company, role or package, filter by application status, sort by upcoming deadlines or company name, and reset filters when no matches remain.
+- Coordinator workspace: persistent task navigation, recruitment pipeline search and status filters, and real application/drive metrics.
+- Application form: visible eligibility requirements, grouped fields, resume-sharing guidance and native validation feedback.
+- Zero Two remains accessible from the public page via navigation; its floating launcher is limited to the homepage so it doesn't cover coordinator action buttons or application forms.
+
+Login and signup share the same CampusFlow mark, typography and navy-and-aqua palette. Their entrance motion plays only once, so the authentication forms remain stable while users enter details.
+
+#### Motion and interaction guidelines
+
+| Surface | Interaction |
+| --- | --- |
+| Homepage | One-time masked headline reveal, manually selected journey transitions, and scroll reveals |
+| Navigation | Scroll-aware active links, measured sticky-header offset, and dismissible mobile menu |
+| Campus drives | Brief first-view card reveal; instant filters and sorting |
+| Login / signup | Short entrance, with form-first layout on small screens |
+| Dashboard / applications | No page entrance motion or moving buttons; colour and focus feedback only |
+| Zero Two | New-message entrances, animated waiting indicator, fresh follow-up questions, retry and clear-chat controls |
+
+The motion preference is remembered in the browser across pages and visits, with the operating system's reduced-motion setting taking priority. Loading placeholders are static, and the homepage never auto-advances its content.
+
 - Coordinator registration and login, with username availability checks.
 - Campus drive management, student applications, and results.
 - Candidate shortlisting by academic criteria, with Excel export.

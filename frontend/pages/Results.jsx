@@ -1,7 +1,8 @@
 import React from "react";
 import { Link } from "react-router-dom";
 
-export default function Results({ drives, currentUser }) {
+export default function Results({ drives, currentUser, embedded }) {
+  const Heading = embedded ? "h2" : "h1";
   return (
     <div className="page-container py-12">
       <div className="grid-row mb-12 text-center">
@@ -10,9 +11,9 @@ export default function Results({ drives, currentUser }) {
             <i className="fa-solid fa-square-poll-vertical me-1"></i>{" "}
             Announcements & Results
           </div>
-          <h1 className="display-5 font-bold mb-2" style={{ color: "#264336" }}>
+          <Heading className="display-5 font-bold mb-2" style={{ color: "#264336" }}>
             Campus Drive Results & Updates
-          </h1>
+          </Heading>
           <p className="lead text-muted" style={{ fontSize: "1.05rem" }}>
             Track ongoing and concluded recruitment drives, corporate updates,
             and student shortlists.
@@ -105,14 +106,14 @@ export default function Results({ drives, currentUser }) {
                           <i className="fa-solid fa-list-check me-1"></i> View
                           Shortlist
                         </Link>
+                      ) : isExpired ? (
+                        <button type="button" className="btn btn-outline-secondary btn-pill py-2" disabled>Applications closed</button>
                       ) : (
                         <Link
                           to={`/drives/${drive._id}/apply`}
-                          className={`btn btn-outline-primary btn-pill py-2 ${isExpired ? "disabled" : ""}`}
+                          className="btn btn-outline-primary btn-pill py-2"
                         >
-                          {isExpired
-                            ? "Applications Closed"
-                            : "Apply for Drive"}
+                          Apply for Drive
                         </Link>
                       )}
                     </div>
@@ -129,7 +130,7 @@ export default function Results({ drives, currentUser }) {
             <p className="text-muted lead">
               No campus drive results to display at this moment.
             </p>
-            <Link to="/drives" className="btn btn-primary btn-pill px-6">
+            <Link to={embedded ? "/#drives" : "/drives"} preventScrollReset className="btn btn-primary btn-pill px-6">
               Check Active Drives
             </Link>
           </div>

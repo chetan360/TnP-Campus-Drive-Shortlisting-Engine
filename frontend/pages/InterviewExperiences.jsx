@@ -5,7 +5,8 @@ import {
   getMarkdownTitle,
 } from "../components/MarkdownRenderer";
 
-export default function InterviewExperiences({ experiences = [] }) {
+export default function InterviewExperiences({ experiences = [], embedded }) {
+  const Heading = embedded ? "h2" : "h1";
   const [search, setSearch] = React.useState("");
   const filteredExperiences = experiences.filter((experience) =>
     [experience.name, experience.content]
@@ -21,10 +22,10 @@ export default function InterviewExperiences({ experiences = [] }) {
           <div className="editorial-badge mb-4">
             <i className="fa-solid fa-comments me-1"></i> Student Stories
           </div>
-          <h1 className="display-5 font-bold mb-3">
+          <Heading className="display-5 font-bold mb-3">
             Real interview experiences,
             <span> shared by students.</span>
-          </h1>
+          </Heading>
           <p className="text-muted mb-0">
             Learn about interview rounds, questions, preparation strategies,
             and lessons from candidates who have been through the process.

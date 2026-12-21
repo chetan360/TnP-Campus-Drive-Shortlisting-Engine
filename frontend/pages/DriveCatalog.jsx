@@ -1,227 +1,93 @@
 import React from "react";
 import { Link } from "react-router-dom";
 
-export default function DriveCatalog({ companies, currentUser }) {
-  const [search, setSearch] = React.useState(
-    new URLSearchParams(location.search).get("search") || "",
-  );
+const expired = (drive) => new Date(drive.deadline) < new Date();
+const formatDeadline = (date) => date && !Number.isNaN(new Date(date).getTime())
+  ? new Date(date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "Not specified";
+const criteriaValue = (value, suffix = "") => value == null ? "—" : value + suffix;
+
+export default function DriveCatalog({ companies = [], currentUser, embedded, initialSearch, searchRevision }) {
+  const [search, setSearch] = React.useState(initialSearch ?? new URLSearchParams(location.search).get("search") ?? "");
+  const [status, setStatus] = React.useState("all");
+  const [sort, setSort] = React.useState("deadline");
+  const gridRef = React.useRef(null);
+  React.useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { grid.classList.add("cf-cards-revealed"); observer.disconnect(); }
+    }, { threshold: 0.08 });
+    observer.observe(grid);
+    return () => observer.disconnect();
+  }, []);
+  React.useEffect(() => {
+    if (initialSearch !== undefined) { setSearch(initialSearch); setStatus("all"); }
+  }, [initialSearch, searchRevision]);
+  const Heading = embedded ? "h2" : "h1";
+  const openCount = companies.filter((drive) => !expired(drive)).length;
+  const visible = companies.filter((drive) =>
+    [drive.name, drive.role, drive.package].join(" ").toLowerCase().includes(search.trim().toLowerCase()) &&
+    (status === "all" || (status === "closed" ? expired(drive) : !expired(drive)))
+  ).sort((a, b) => sort === "name" ? (a.name || "").localeCompare(b.name || "") :
+    Number(expired(a)) - Number(expired(b)) || new Date(a.deadline) - new Date(b.deadline));
+  function reset() { setSearch(""); setStatus("all"); setSort("deadline"); }
   return (
-    <div className="page-container py-12">
-      <div className="grid-row justify-center text-center mb-6">
-        <div className="lg:w-8/12">
-          <div className="editorial-badge mb-4">
-            <i className="fa-solid fa-sparkles me-1"></i> Placement
-            Opportunities 2026
-          </div>
-          <h1 className="display-5 font-bold mb-2" style={{ color: "#264336" }}>
-            Active Campus Drives
-          </h1>
-          <p
-            className="lead text-muted mx-auto"
-            style={{ maxWidth: "650px", fontSize: "1.05rem" }}
-          >
-            Select an ongoing company drive below to review academic criteria
-            and submit your placement application.
-          </p>
+    <div className="page-container cf-drive-catalog py-12">
+      <header className="cf-catalog-heading">
+        <div>
+          <Heading className="display-5 font-bold">Find your next drive.</Heading>
+          <p>Compare roles, academic requirements and deadlines before applying.</p>
         </div>
-      </div>
-
-      <div className="grid-row justify-center mb-12">
-        <div className="md:w-8/12 lg:w-7/12">
-          <div className="search-pill-wrapper mb-4">
-            <i className="fa-solid fa-magnifying-glass search-pill-icon"></i>
-            <input
-              type="text"
-              className="form-control search-pill-input"
-              id="driveSearchInput"
-              placeholder="Search by company name, role or package..."
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-          </div>
-
-          <div className="flex flex-wrap justify-center items-center gap-2 text-[.875em]">
-            <span className="text-muted font-semibold">Quick Filters:</span>
-            <button
-              type="button"
-              className="btn btn-sm btn-soft btn-pill px-4"
-              onClick={() => setSearch("")}
-            >
-              All ({companies ? companies.length : 0})
-            </button>
-            <button
-              type="button"
-              className="btn btn-sm btn-outline-secondary btn-pill px-4"
-              onClick={() => setSearch("Software")}
-            >
-              Software
-            </button>
-            <button
-              type="button"
-              className="btn btn-sm btn-outline-secondary btn-pill px-4"
-              onClick={() => setSearch("LPA")}
-            >
-              High Package
-            </button>
-          </div>
+        <Link to="/#readiness" preventScrollReset className="btn btn-outline-primary"><i className="fa-solid fa-compass" aria-hidden="true" /> Check my eligibility</Link>
+      </header>
+      <div className="cf-catalog-toolbar">
+        <label className="cf-catalog-search">
+          <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
+          <input type="search" aria-label="Search drives" placeholder="Company, role or package" value={search} onChange={(event) => setSearch(event.target.value)} />
+          {search && <button type="button" aria-label="Clear search" onClick={() => setSearch("")}><i className="fa-solid fa-xmark" aria-hidden="true" /></button>}
+        </label>
+        <div className="cf-filter-group" role="group" aria-label="Filter drives by status">
+          {[["all", "All", companies.length], ["open", "Open", openCount], ["closed", "Closed", companies.length - openCount]].map(([value, label, count]) =>
+            <button key={value} type="button" aria-pressed={status === value} onClick={() => setStatus(value)}>{label} <span>{count}</span></button>
+          )}
         </div>
+        <label className="cf-catalog-sort">Sort by <select value={sort} onChange={(event) => setSort(event.target.value)}><option value="deadline">Open &amp; closing soon</option><option value="name">Company A–Z</option></select></label>
       </div>
-
-      <div className="grid-row gutter-4" id="drivesGrid">
-        {companies && companies.length > 0 ? (
-          <>
-            {companies
-              .filter((company) =>
-                [company.name, company.role, company.package]
-                  .join(" ")
-                  .toLowerCase()
-                  .includes(search.toLowerCase()),
-              )
-              .map((company) => {
-                const isExpired = new Date(company.deadline) < new Date();
-                return (
-                  <div
-                    key={company._id}
-                    className="md:w-6/12 lg:w-4/12 drive-item"
-                  >
-                    <div
-                      className="card h-full p-6  shadow-sm"
-                      style={{
-                        borderRadius: "20px",
-                        border: "1px solid #e5ede8",
-                      }}
-                    >
-                      <div className="flex flex-col justify-between h-full">
-                        <div>
-                          <div className="flex justify-between items-start mb-2">
-                            <h4
-                              className="card-title font-bold mb-0"
-                              style={{ color: "#264336" }}
-                            >
-                              {company.name}
-                            </h4>
-                            {isExpired ? (
-                              <span className="badge bg-secondary-subtle text-secondary rounded-full px-2 py-1 text-[.875em]">
-                                Closed
-                              </span>
-                            ) : (
-                              <span className="badge badge-sage rounded-full px-2 py-1 text-[.875em]">
-                                <i className="fa-solid fa-circle-dot me-1 text-primary text-[.875em]"></i>{" "}
-                                Active
-                              </span>
-                            )}
-                          </div>
-
-                          <h6 className="text-muted font-semibold mb-4">
-                            {company.role}
-                          </h6>
-                          <p
-                            className="text-muted text-[.875em] mb-4"
-                            style={{ lineHeight: "1.5" }}
-                          >
-                            {company.description}
-                          </p>
-
-                          <div
-                            className="p-4 mb-6 rounded-lg"
-                            style={{
-                              backgroundColor: "#f7faf8",
-                              border: "1px solid #edf4ef",
-                            }}
-                          >
-                            <ul className="list-none pl-0 text-[.875em] text-muted mb-0">
-                              <li className="mb-1 flex justify-between">
-                                <span>Package:</span>
-                                <strong className="text-dark">
-                                  {company.package}
-                                </strong>
-                              </li>
-                              <li className="mb-1 flex justify-between">
-                                <span>Min 10th / 12th:</span>
-                                <span>
-                                  {company.criteria.minTenthPercentage}% /{" "}
-                                  {company.criteria.minTwelfthPercentage}%
-                                </span>
-                              </li>
-                              <li className="mb-1 flex justify-between">
-                                <span>Min UG / PG CGPA:</span>
-                                <span className="text-primary font-bold">
-                                  {company.criteria.minUgCgpa} /{" "}
-                                  {company.criteria.minPgCgpa}
-                                </span>
-                              </li>
-                              <li className="mb-1 flex justify-between">
-                                <span>Backlogs Allowed:</span>
-                                <span>&le; {company.criteria.maxBacklogs}</span>
-                              </li>
-                              <li className="flex justify-between">
-                                <span>Deadline:</span>
-                                <span
-                                  className={
-                                    isExpired
-                                      ? "text-danger font-semibold"
-                                      : "text-dark"
-                                  }
-                                >
-                                  {new Date(
-                                    company.deadline,
-                                  ).toLocaleDateString()}
-                                </span>
-                              </li>
-                            </ul>
-                          </div>
-                        </div>
-
-                        <div className="grid gap-2">
-                          {!isExpired ? (
-                            <Link
-                              to={`/drives/${company._id}/apply`}
-                              className="btn btn-primary btn-pill py-2"
-                            >
-                              <i className="fa-solid fa-paper-plane me-1"></i>{" "}
-                              Apply Now
-                            </Link>
-                          ) : (
-                            <button
-                              className="btn btn-outline-secondary btn-pill py-2"
-                              disabled
-                            >
-                              Applications Closed
-                            </button>
-                          )}
-                          {currentUser ? (
-                            <Link
-                              to={`/drives/${company._id}/shortlist`}
-                              className="btn btn-outline-primary btn-pill py-2 btn-sm"
-                            >
-                              <i className="fa-solid fa-list-check me-1"></i>{" "}
-                              Shortlist Eligible Students
-                            </Link>
-                          ) : null}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-          </>
-        ) : (
-          <div className="w-full text-center py-12">
-            <div className="icon-bubble icon-lg mb-4">
-              <i className="fa-solid fa-briefcase"></i>
+      <p className="cf-result-count" aria-live="polite">Showing {visible.length} of {companies.length} {companies.length === 1 ? "drive" : "drives"}</p>
+      <div className="cf-drive-grid" ref={gridRef}>
+        {visible.map((company) => {
+          const isExpired = expired(company);
+          const criteria = company.criteria || {};
+          return <article className="cf-drive-card" key={company._id}>
+            <div className="cf-drive-card-top">
+              <span className="cf-company-mark" aria-hidden="true">{(company.name || "Drive").split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase()}</span>
+              <span className={`cf-drive-status ${isExpired ? "is-closed" : ""}`}><span />{isExpired ? "Closed" : "Open"}</span>
             </div>
-            <h4 className="font-bold">No active campus drives right now</h4>
-            <p className="text-muted lead">
-              Check back later or contact your college Training & Placement
-              cell.
-            </p>
-            {currentUser ? (
-              <Link to="/drives/new" className="btn btn-primary btn-pill">
-                Create First Drive
-              </Link>
-            ) : null}
-          </div>
-        )}
+            <h3>{company.name}</h3>
+            <p className="cf-drive-role">{company.role}</p>
+            {company.description && <p className="cf-drive-description">{company.description}</p>}
+            <div className="cf-drive-meta">
+              <div><span>Package</span><strong>{company.package || "Not specified"}</strong></div>
+              <div><span>Apply by</span><strong>{formatDeadline(company.deadline)}</strong></div>
+            </div>
+            <div className="cf-drive-criteria">
+              <h4>Minimum eligibility</h4>
+              <dl><div><dt>10th / 12th</dt><dd>{criteriaValue(criteria.minTenthPercentage, "%")} / {criteriaValue(criteria.minTwelfthPercentage, "%")}</dd></div>
+              <div><dt>UG / PG CGPA</dt><dd>{criteriaValue(criteria.minUgCgpa)} / {criteriaValue(criteria.minPgCgpa)}</dd></div>
+              <div><dt>Backlogs allowed</dt><dd>{criteriaValue(criteria.maxBacklogs)}</dd></div></dl>
+            </div>
+            <div className="cf-drive-actions">
+              {isExpired ? <button className="btn btn-outline-secondary" disabled>Applications closed</button> : <Link className="btn btn-primary" to={`/drives/${company._id}/apply`}>Apply now <i className="fa-solid fa-arrow-right" aria-hidden="true" /></Link>}
+              {currentUser && <Link className="btn btn-outline-primary" to={`/drives/${company._id}/shortlist`}>Shortlist candidates</Link>}
+            </div>
+          </article>;
+        })}
+        {!visible.length && <div className="cf-empty-state">
+          <span className="icon-bubble"><i className={`fa-solid ${companies.length ? "fa-magnifying-glass" : "fa-briefcase"}`} aria-hidden="true" /></span>
+          <h3>{companies.length ? "No matching drives" : "No campus drives published yet"}</h3>
+          <p>{companies.length ? "Try a different search or reset your filters." : "Check back when your placement cell announces new opportunities."}</p>
+          {companies.length ? <button type="button" className="btn btn-outline-primary" onClick={reset}>Reset filters</button> : currentUser && <Link to="/drives/new" className="btn btn-primary">Create a drive</Link>}
+        </div>}
       </div>
     </div>
   );

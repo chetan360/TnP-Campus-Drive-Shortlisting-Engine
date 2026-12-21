@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiFetch, apiUrl } from "../api";
+import AuthShell from "../components/AuthShell";
 
 export default function Signup() {
   const [username, setUsername] = useState("");
@@ -57,24 +58,9 @@ export default function Signup() {
   );
 
   return (
-    <div className="clerk-auth-container">
-      <div className="clerk-auth-card">
-        <Link to="/" className="clerk-close-btn" title="Close and return home">
-          <i className="fa-solid fa-xmark"></i>
-        </Link>
-
-        <div className="clerk-sunburst">
-          <i className="fa-solid fa-sun-plant-wilt"></i>
-        </div>
-
-        <h2 className="clerk-title">Create your TnP Account</h2>
-        <p className="clerk-subtitle">
-          Welcome! Please fill in your details to continue
-        </p>
+    <AuthShell mode="signup">
 
         <a href={apiUrl("/auth/google")} className="google-clerk-btn mb-2">
-          <span className="last-used-pill">Last used</span>
-
           <svg className="google-icon-svg" viewBox="0 0 24 24">
             <path
               fill="#4285F4"
@@ -117,6 +103,7 @@ export default function Signup() {
               id="username"
               required
               minLength="3"
+              autoComplete="username"
               value={username}
               onChange={(event) => setUsername(event.target.value)}
               aria-describedby="username-status"
@@ -156,6 +143,7 @@ export default function Signup() {
               className="form-control"
               id="email"
               required
+              autoComplete="email"
               placeholder="Enter your email address"
             />
           </div>
@@ -170,6 +158,7 @@ export default function Signup() {
               className="form-control"
               id="password"
               required
+              autoComplete="new-password"
               placeholder="Create a strong password"
             />
           </div>
@@ -179,8 +168,8 @@ export default function Signup() {
             className="clerk-submit-btn mt-6"
             disabled={usernameUnavailable}
           >
-            <span>Continue</span>
-            <i className="fa-solid fa-play" style={{ fontSize: "0.65rem" }}></i>
+            <span>Create account</span>
+            <i className="fa-solid fa-arrow-right" aria-hidden="true"></i>
           </button>
 
           <div className="clerk-auth-footer">
@@ -196,11 +185,10 @@ export default function Signup() {
               style={{ fontSize: "0.7rem" }}
             ></i>
             <span>
-              Secured by <strong>TnP Portal</strong>
+              <strong>CampusFlow</strong> coordinator access
             </span>
           </div>
         </form>
-      </div>
-    </div>
+    </AuthShell>
   );
 }

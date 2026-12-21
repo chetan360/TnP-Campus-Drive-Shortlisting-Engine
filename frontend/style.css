@@ -734,6 +734,57 @@ a:hover {
   cursor: pointer;
   font: inherit;
 }
+
+.feedback-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background: rgba(15, 23, 42, 0.54);
+  backdrop-filter: blur(4px);
+}
+
+.feedback-modal {
+  position: relative;
+  width: min(100%, 620px);
+  padding: 2rem;
+  border-radius: 1.25rem;
+  background: #fff;
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.25);
+  animation: modalFadeIn 0.2s ease-out;
+}
+
+.feedback-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 50%;
+  color: #475569;
+  background: #f1f5f9;
+}
+
+.feedback-heading { display: flex; align-items: center; gap: 0.85rem; }
+.feedback-heading h2 { margin: 0; font-size: 1.55rem; }
+.feedback-icon { display: grid; place-items: center; width: 2.8rem; height: 2.8rem; border-radius: 0.85rem; color: #fff; background: #2563eb; }
+.feedback-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.feedback-modal label { display: grid; gap: 0.38rem; margin-bottom: 1rem; color: #334155; font-size: 0.9rem; font-weight: 600; }
+.feedback-modal label span { color: #94a3b8; font-weight: 400; }
+.feedback-modal input, .feedback-modal select, .feedback-modal textarea { width: 100%; border: 1px solid #cbd5e1; border-radius: 0.65rem; padding: 0.68rem 0.75rem; color: #0f172a; font: inherit; font-weight: 400; outline: none; }
+.feedback-modal textarea { resize: vertical; }
+.feedback-modal input:focus, .feedback-modal select:focus, .feedback-modal textarea:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+.feedback-error { margin-top: -0.25rem; color: #dc2626; font-size: 0.9rem; }
+.feedback-success { display: flex; gap: 0.75rem; padding: 1rem; border-radius: 0.75rem; color: #166534; background: #f0fdf4; }
+.feedback-success > i { margin-top: 0.2rem; color: #16a34a; }
+
+@media (max-width: 576px) {
+  .feedback-modal { padding: 1.5rem; }
+  .feedback-grid { grid-template-columns: 1fr; gap: 0; }
+}
 .username-status {
   align-items: center;
   display: flex;

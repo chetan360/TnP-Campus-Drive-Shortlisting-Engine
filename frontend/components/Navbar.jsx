@@ -1,9 +1,11 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { apiUrl } from "../api";
+import FeedbackModal from "./FeedbackModal";
 
 export default function Navbar({ currentUser }) {
   const [open, setOpen] = React.useState(false);
+  const [feedbackOpen, setFeedbackOpen] = React.useState(false);
   return (
     <nav className="navbar navbar-expand-lg lampzi-navbar sticky top-0 z-50">
       <div className="page-container">
@@ -59,7 +61,7 @@ export default function Navbar({ currentUser }) {
               <button
                 className="nav-link nav-feedback"
                 type="button"
-                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                onClick={() => setFeedbackOpen(true)}
               >
                 <i className="fa-regular fa-message me-1"></i> Feedback
               </button>
@@ -138,6 +140,7 @@ export default function Navbar({ currentUser }) {
           </ul>
         </div>
       </div>
+      <FeedbackModal open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
     </nav>
   );
 }

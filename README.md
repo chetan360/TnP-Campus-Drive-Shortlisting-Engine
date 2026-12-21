@@ -10,6 +10,7 @@ CampusFlow helps students discover campus drives and apply, while TnP coordinato
 - Public interview experiences with a Markdown editor.
 - Placement Readiness Twin: students can compare their academic profile with active drives, see exact eligibility gaps, and receive practical next steps. The profile is evaluated in the browser request and is not stored.
 - Zero Two: a public Gemini and MongoDB hybrid-RAG assistant for drive and interview-experience questions, with source links and temporary browser-only chat history.
+- Public feedback form with MongoDB storage and optional EmailJS coordinator notifications.
 
 **Stack:** React, React Router, Tailwind CSS, Node.js, Express, and MongoDB.
 
@@ -215,6 +216,43 @@ Open `/readiness` to use the public Drive Fit Simulator. A student enters 10th a
 - **Explore other drives**: the drive has more than one gap.
 
 Every drive card shows the exact required value and the student's entered value. The form data is never saved to MongoDB, and this feature does not predict placement outcomes.
+
+## Feedback and EmailJS
+
+The **Feedback** item in the navigation opens a public feedback form. Every submission is saved in MongoDB. When EmailJS is configured, the backend also sends a notification using the template below. The email configuration stays on the backend and is never bundled into the React client.
+
+In EmailJS, create an email template with this subject:
+
+```text
+CampusFlow feedback — {{category}} ({{rating}}/5)
+```
+
+Use the following dynamic variables in the email body:
+
+```text
+New CampusFlow feedback
+
+Rating: {{rating}} / 5
+Category: {{category}}
+From: {{name}} ({{email}})
+Submitted: {{submitted_at}}
+
+{{message}}
+
+Feedback ID: {{feedback_id}}
+```
+
+Set the template recipient to the coordinator email in EmailJS. Then add these to `backend/.env` or your deployment environment settings:
+
+```env
+# Existing SERVICE_ID is accepted as the EmailJS service ID too.
+EMAILJS_TEMPLATE_ID=your_template_id
+EMAILJS_PUBLIC_KEY=your_emailjs_public_key
+```
+
+`EMAILJS_API_KEY` is also accepted as an alias for `EMAILJS_PUBLIC_KEY`, so an existing configuration with that name will work.
+
+The endpoint is limited to five feedback submissions per IP address per minute. If EmailJS is not yet configured or delivery fails, the feedback remains saved in MongoDB.
 
 ## License
 

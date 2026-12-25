@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node app.js",
     "seed": "node seeds.js",
+    "create-tpo": "node scripts/createTpo.js",
     "test": "node test-integration.js",
     "rag:index": "node scripts/createZeroTwoIndexes.js"
   },
@@ -21,7 +22,6 @@
     "method-override": "^3.0.0",
     "mongoose": "^8.7.2",
     "passport": "^0.7.0",
-    "passport-google-oauth20": "^2.0.0",
     "passport-local": "^1.0.0"
   }
 }

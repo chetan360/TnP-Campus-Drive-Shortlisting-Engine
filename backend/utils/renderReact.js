@@ -7,7 +7,7 @@ module.exports = function renderReact(res, page, data = {}) {
     page,
     data,
     currentUser: res.locals.currentUser
-      ? { username: res.locals.currentUser.username }
+      ? { username: res.locals.currentUser.username, fullName: res.locals.currentUser.fullName, role: res.locals.currentUser.role || "student" }
       : null,
     messages: res.locals.messages || {},
   };

@@ -2,14 +2,14 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { apiUrl } from "../api";
 
-export default function Application({ drive }) {
+export default function Application({ drive, currentUser }) {
   return (
     <div className="page-container py-12">
       <div className="grid-row justify-center">
         <div className="md:w-9/12 lg:w-8/12">
           <div className="mb-4">
             <Link
-              to="/drives"
+              to="/#drives"
               className="btn btn-sm btn-outline-secondary btn-pill px-4"
             >
               <i className="fa-solid fa-arrow-left me-1"></i> Back to All Drives
@@ -21,18 +21,21 @@ export default function Application({ drive }) {
             style={{ borderRadius: "22px", border: "1px solid #e5ede8" }}
           >
             <div className="text-center mb-6">
-              <div className="editorial-badge mb-2">
-                <i className="fa-solid fa-paper-plane me-1"></i> Candidate
-                Application
-              </div>
-              <h2 className="font-bold mb-1" style={{ color: "#264336" }}>
+              <h1 className="font-bold mb-1" style={{ color: "#264336", fontSize: "clamp(1.65rem, 4vw, 2.2rem)" }}>
                 Apply for {drive.name || drive.companyName}
-              </h2>
+              </h1>
               <p className="text-muted">
                 Role: <strong>{drive.role}</strong> &bull; Package:{" "}
                 <strong>{drive.package}</strong>
               </p>
             </div>
+            {drive.criteria && <aside className="cf-application-criteria">
+              <h2>Eligibility requirements</h2>
+              <div><span>10th / 12th</span><strong>{drive.criteria.minTenthPercentage}% / {drive.criteria.minTwelfthPercentage}%</strong></div>
+              <div><span>UG / PG CGPA</span><strong>{drive.criteria.minUgCgpa} / {drive.criteria.minPgCgpa}</strong></div>
+              <div><span>Max backlogs</span><strong>{drive.criteria.maxBacklogs}</strong></div>
+            </aside>}
+            <p className="text-muted text-sm mb-4">All fields marked * are required.</p>
 
             <form
               action={apiUrl(`/drive/apply/${drive._id}`)}
@@ -41,6 +44,7 @@ export default function Application({ drive }) {
               noValidate
             >
               <input type="hidden" name="driveId" defaultValue={drive._id} />
+              <h2 className="cf-form-section-title">Personal details</h2>
 
               <div className="mb-4">
                 <label htmlFor="name" className="form-label">
@@ -51,6 +55,9 @@ export default function Application({ drive }) {
                   className="form-control"
                   id="name"
                   name="name"
+                  defaultValue={currentUser?.fullName || ""}
+                  readOnly={Boolean(currentUser?.fullName)}
+                  autoComplete="name"
                   required
                   placeholder="e.g. Chetan Mankar"
                 />
@@ -98,6 +105,7 @@ export default function Application({ drive }) {
                 </select>
               </div>
 
+              <h2 className="cf-form-section-title">Academic details</h2>
               <div className="grid-row gutter-3 mb-4">
                 <div className="md:w-6/12">
                   <label htmlFor="tenthPercentage" className="form-label">
@@ -168,20 +176,6 @@ export default function Application({ drive }) {
                 </div>
               </div>
 
-              <div className="mb-4">
-                <label htmlFor="resumeLink" className="form-label">
-                  Resume Link (Google Drive / Portfolio) *
-                </label>
-                <input
-                  type="url"
-                  className="form-control"
-                  id="resumeLink"
-                  name="resumeLink"
-                  required
-                  placeholder="https://drive.google.com/file/d/..."
-                />
-              </div>
-
               <div className="mb-6">
                 <label htmlFor="activeBacklogs" className="form-label">
                   Active Backlogs *
@@ -195,6 +189,21 @@ export default function Application({ drive }) {
                   defaultValue="0"
                   required
                 />
+              </div>
+              <h2 className="cf-form-section-title">Resume</h2>
+              <div className="mb-4">
+                <label htmlFor="resumeLink" className="form-label">
+                  Resume Link (Google Drive / Portfolio) *
+                </label>
+                <input
+                  type="url"
+                  className="form-control"
+                  id="resumeLink"
+                  name="resumeLink"
+                  required
+                  placeholder="https://drive.google.com/file/d/..."
+                />
+                <p className="text-muted text-sm mt-1">Make sure your resume link can be opened by the placement team.</p>
               </div>
 
               <div className="grid mt-6">

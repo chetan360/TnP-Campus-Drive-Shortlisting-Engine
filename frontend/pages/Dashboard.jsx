@@ -1,20 +1,30 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { apiUrl } from "../api";
 
 export default function Dashboard({
   currentUser,
-  drives,
+  drives = [],
   activeDrivesCount,
   totalDrives,
   totalStudents,
 }) {
+  const [query, setQuery] = React.useState("");
+  const [status, setStatus] = React.useState("all");
+  const [page, setPage] = React.useState(1);
+  const isDrivesPage = useLocation().pathname === "/admin/drives";
+  React.useEffect(() => setPage(1), [query, status]);
+  const visibleDrives = drives.filter((drive) => {
+    const closed = new Date(drive.deadline) < new Date();
+    return [drive.name, drive.role].join(" ").toLowerCase().includes(query.trim().toLowerCase()) &&
+      (status === "all" || (status === "closed" ? closed : !closed));
+  });
+  const totalPages = Math.max(1, Math.ceil(visibleDrives.length / 10));
+  const safePage = Math.min(page, totalPages);
   return (
-    <div className="page-container py-6">
-      <div className="mb-6">
-        <div className="editorial-badge mb-2">
-          <i className="fa-solid fa-sparkles me-1"></i> TnP Coordinator
-          Dashboard &bull;{" "}
+    <div className="page-container cf-dashboard py-6">
+      <div className="cf-dashboard-heading mb-6">
+        <div className="cf-dashboard-date mb-2">
           {new Date().toLocaleDateString("en-US", {
             weekday: "short",
             month: "short",
@@ -27,10 +37,10 @@ export default function Dashboard({
               className="display-6 font-bold mb-1"
               style={{ color: "#264336" }}
             >
-              Welcome, {currentUser ? currentUser.username : "Coordinator"}
+              {isDrivesPage ? "Manage drives" : `Welcome, ${currentUser ? currentUser.username : "Coordinator"}`}
             </h1>
             <p className="text-muted mb-0">
-              You have <strong>{activeDrivesCount}</strong> active campus drives
+              You have <strong>{activeDrivesCount}</strong> active campus {activeDrivesCount === 1 ? "drive" : "drives"}{" "}
               in your recruitment pipeline.
             </p>
           </div>
@@ -48,7 +58,7 @@ export default function Dashboard({
         </div>
       </div>
 
-      <div className="grid-row gutter-3 mb-6">
+      {!isDrivesPage && <div className="grid-row gutter-3 mb-6">
         <div className="md:w-4/12">
           <div className="stat-metric-card">
             <div className="flex items-center">
@@ -61,9 +71,6 @@ export default function Dashboard({
                 </div>
                 <h3 className="font-bold mb-0 text-dark">{totalDrives}</h3>
               </div>
-            </div>
-            <div className="text-muted text-xl">
-              <i className="fa-solid fa-arrow-right"></i>
             </div>
           </div>
         </div>
@@ -83,9 +90,6 @@ export default function Dashboard({
                 </h3>
               </div>
             </div>
-            <div className="text-muted text-xl">
-              <i className="fa-solid fa-arrow-right"></i>
-            </div>
           </div>
         </div>
 
@@ -102,18 +106,17 @@ export default function Dashboard({
                 <h3 className="font-bold mb-0 text-dark">{totalStudents}</h3>
               </div>
             </div>
-            <div className="text-muted text-xl">
-              <i className="fa-solid fa-arrow-right"></i>
-            </div>
           </div>
         </div>
-      </div>
+      </div>}
 
-      <div
+      {!isDrivesPage && <div className="workspace-quick-links"><h2>Quick actions</h2><div><Link to="/admin/drives"><i className="fa-solid fa-briefcase" aria-hidden="true" /><strong>Manage drives</strong><span>View and update recruitment drives</span></Link><Link to="/admin/manage-students"><i className="fa-solid fa-user-graduate" aria-hidden="true" /><strong>Manage students</strong><span>Review and update student profiles</span></Link><Link to="/admin/feedback"><i className="fa-solid fa-message" aria-hidden="true" /><strong>Feedback</strong><span>Read messages from CampusFlow users</span></Link></div></div>}
+
+      {isDrivesPage && <div
         className="card  shadow-sm rounded-2xl overflow-hidden"
         style={{ border: "1px solid #e5ede8" }}
       >
-        <div className="card-header bg-white py-4 px-6 border-b flex justify-between items-center">
+        <div className="card-header bg-white py-4 px-6 border-b flex flex-wrap gap-3 justify-between items-center">
           <div>
             <h5 className="font-bold mb-0" style={{ color: "#264336" }}>
               Recruitment Pipeline Management
@@ -123,12 +126,17 @@ export default function Dashboard({
             </small>
           </div>
           <span className="badge badge-sage px-4 py-2">
-            {drives.length} Drives Recorded
+            {drives.length} drives
           </span>
+        </div>
+        <div className="cf-pipeline-toolbar">
+          <label className="cf-catalog-search"><i className="fa-solid fa-magnifying-glass" aria-hidden="true" /><input type="search" aria-label="Search recruitment pipeline" placeholder="Search company or role" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
+          <label className="cf-catalog-sort">Status <select value={status} onChange={(event) => setStatus(event.target.value)}><option value="all">All drives</option><option value="open">Open</option><option value="closed">Closed</option></select></label>
+          <span className="cf-result-count" aria-live="polite">{visibleDrives.length} of {drives.length} drives</span>
         </div>
 
         <div className="card-body p-0">
-          {drives && drives.length > 0 ? (
+          {visibleDrives.length > 0 ? (
             <div className="table-responsive">
               <table className="table align-middle mb-0">
                 <thead>
@@ -147,7 +155,7 @@ export default function Dashboard({
                   </tr>
                 </thead>
                 <tbody>
-                  {drives.map((drive) => {
+                  {visibleDrives.slice((safePage - 1) * 10, safePage * 10).map((drive) => {
                     const isExpired = new Date(drive.deadline) < new Date();
                     return (
                       <tr key={drive._id}>
@@ -223,6 +231,7 @@ export default function Dashboard({
                               to={`/drives/${drive._id}/edit`}
                               className="btn btn-sm btn-outline-secondary btn-pill me-1"
                               title="Edit Drive"
+                              aria-label={`Edit ${drive.name} drive`}
                             >
                               <i className="fa-solid fa-pen"></i>
                             </Link>
@@ -245,6 +254,7 @@ export default function Dashboard({
                                 type="submit"
                                 className="btn btn-sm btn-outline-danger btn-pill"
                                 title="Delete Drive"
+                                aria-label={`Delete ${drive.name} drive`}
                               >
                                 <i className="fa-solid fa-trash-can"></i>
                               </button>
@@ -256,6 +266,11 @@ export default function Dashboard({
                   })}
                 </tbody>
               </table>
+            </div>
+          ) : drives.length > 0 ? (
+            <div className="cf-empty-state">
+              <h3>No matching drives</h3><p>Change the search or status filter.</p>
+              <button className="btn btn-outline-primary" type="button" onClick={() => { setQuery(""); setStatus("all"); }}>Reset filters</button>
             </div>
           ) : (
             <div className="text-center py-12">
@@ -273,7 +288,8 @@ export default function Dashboard({
             </div>
           )}
         </div>
-      </div>
+      {totalPages > 1 && <nav className="cf-feedback-pagination" aria-label="Drive pages"><button className="btn btn-outline-primary btn-sm" type="button" disabled={safePage === 1} onClick={() => setPage(safePage - 1)}>Previous</button><span>Page {safePage} of {totalPages}</span><button className="btn btn-outline-primary btn-sm" type="button" disabled={safePage === totalPages} onClick={() => setPage(safePage + 1)}>Next</button></nav>}
+      </div>}
     </div>
   );
 }

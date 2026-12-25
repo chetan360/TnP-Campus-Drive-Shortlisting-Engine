@@ -3,7 +3,9 @@ const mongoose = require("mongoose");
 
 const studentSchema = new mongoose.Schema(
   {
+    demoKey: { type: String, unique: true, sparse: true, select: false },
     name: { type: String, required: true },
+    user: { type: mongoose.Schema.Types.ObjectId, ref: "User", unique: true, sparse: true },
     rollNo: { type: String, required: true, unique: true },
     branch: { type: String, required: true },
     tenthPercentage: { type: Number, required: true },

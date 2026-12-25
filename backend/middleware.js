@@ -21,3 +21,24 @@ module.exports.saveRedirectUrl = (req, res, next) => {
   }
   next();
 };
+
+module.exports.isCoordinator = (req, res, next) => {
+  if (!req.isAuthenticated()) return module.exports.isLoggedIn(req, res, next);
+  if (["tpo", "coordinator"].includes(req.user.role)) return next();
+  if (req.get("Accept")?.includes("application/json")) return res.status(403).json({ error: "Coordinator access required." });
+  return res.status(403).send("Coordinator access required.");
+};
+
+module.exports.isTpo = (req, res, next) => {
+  if (!req.isAuthenticated()) return module.exports.isLoggedIn(req, res, next);
+  if (req.user.role === "tpo") return next();
+  if (req.get("Accept")?.includes("application/json")) return res.status(403).json({ error: "TPO access required." });
+  return res.status(403).send("TPO access required.");
+};
+
+module.exports.isStudent = (req, res, next) => {
+  if (!req.isAuthenticated()) return module.exports.isLoggedIn(req, res, next);
+  if (req.user.role === "student") return next();
+  if (req.get("Accept")?.includes("application/json")) return res.status(403).json({ error: "Student access required." });
+  return res.status(403).send("Student access required.");
+};

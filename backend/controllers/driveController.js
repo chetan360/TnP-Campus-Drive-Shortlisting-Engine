@@ -207,7 +207,7 @@ const submitApplication = async (req, res, next) => {
     }
 
     const {
-      name,
+      name: suppliedName,
       rollNo,
       branch,
       tenthPercentage,
@@ -218,15 +218,26 @@ const submitApplication = async (req, res, next) => {
       activeBacklogs,
     } = req.body;
 
+    const name = String(req.user.fullName || suppliedName || "").trim();
     if (!name || !rollNo || !branch || !resumeLink) {
       req.flash("error", "Please complete all required application fields.");
       return res.redirect(`/drive/apply/${id}`);
     }
 
-    let student = await Student.findOne({ rollNo: rollNo.trim() });
+    if (new Date(drive.deadline) < new Date()) {
+      req.flash("error", "Applications for this drive are closed.");
+      return res.redirect("/drives");
+    }
+    let student = await Student.findOne({ user: req.user._id });
+    const rollOwner = await Student.findOne({ rollNo: rollNo.trim() });
+    if (rollOwner && (!student || !rollOwner._id.equals(student._id))) {
+      req.flash("error", "This roll number is already associated with another student record. Contact your coordinator.");
+      return res.redirect(`/drives/${id}/apply`);
+    }
     if (student) {
       // Update existing student details and add drive to appliedDrives if not already there
       student.name = name;
+      student.rollNo = rollNo.trim();
       student.branch = branch;
       student.tenthPercentage = Number(tenthPercentage);
       student.twelfthPercentage = Number(twelfthPercentage);
@@ -242,6 +253,7 @@ const submitApplication = async (req, res, next) => {
       // Create new student record
       student = new Student({
         name,
+        user: req.user._id,
         rollNo: rollNo.trim(),
         branch,
         tenthPercentage: Number(tenthPercentage),

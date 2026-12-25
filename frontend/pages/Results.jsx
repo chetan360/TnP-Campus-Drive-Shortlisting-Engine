@@ -1,7 +1,13 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import Pagination from "../components/Pagination";
 
-export default function Results({ drives, currentUser }) {
+export default function Results({ drives, currentUser, embedded }) {
+  const [page, setPage] = React.useState(1);
+  const items = drives || [];
+  const pages = Math.max(1, Math.ceil(items.length / 9));
+  const safePage = Math.min(page, pages);
+  const Heading = embedded ? "h2" : "h1";
   return (
     <div className="page-container py-12">
       <div className="grid-row mb-12 text-center">
@@ -10,9 +16,9 @@ export default function Results({ drives, currentUser }) {
             <i className="fa-solid fa-square-poll-vertical me-1"></i>{" "}
             Announcements & Results
           </div>
-          <h1 className="display-5 font-bold mb-2" style={{ color: "#264336" }}>
+          <Heading className="display-5 font-bold mb-2" style={{ color: "#264336" }}>
             Campus Drive Results & Updates
-          </h1>
+          </Heading>
           <p className="lead text-muted" style={{ fontSize: "1.05rem" }}>
             Track ongoing and concluded recruitment drives, corporate updates,
             and student shortlists.
@@ -23,7 +29,7 @@ export default function Results({ drives, currentUser }) {
       <div className="grid-row gutter-4">
         {drives && drives.length > 0 ? (
           <>
-            {drives.map((drive) => {
+            {(embedded ? drives.slice(0, 3) : drives.slice((safePage - 1) * 9, safePage * 9)).map((drive) => {
               const isExpired = new Date(drive.deadline) < new Date();
               return (
                 <div key={drive._id} className="md:w-6/12 lg:w-4/12">
@@ -97,7 +103,7 @@ export default function Results({ drives, currentUser }) {
                     </div>
 
                     <div className="grid gap-2">
-                      {currentUser ? (
+                      {["tpo", "coordinator"].includes(currentUser?.role) ? (
                         <Link
                           to={`/drives/${drive._id}/shortlist`}
                           className="btn btn-primary btn-pill py-2"
@@ -105,14 +111,14 @@ export default function Results({ drives, currentUser }) {
                           <i className="fa-solid fa-list-check me-1"></i> View
                           Shortlist
                         </Link>
+                      ) : isExpired ? (
+                        <button type="button" className="btn btn-outline-secondary btn-pill py-2" disabled>Applications closed</button>
                       ) : (
                         <Link
                           to={`/drives/${drive._id}/apply`}
-                          className={`btn btn-outline-primary btn-pill py-2 ${isExpired ? "disabled" : ""}`}
+                          className="btn btn-outline-primary btn-pill py-2"
                         >
-                          {isExpired
-                            ? "Applications Closed"
-                            : "Apply for Drive"}
+                          Apply for Drive
                         </Link>
                       )}
                     </div>
@@ -129,12 +135,14 @@ export default function Results({ drives, currentUser }) {
             <p className="text-muted lead">
               No campus drive results to display at this moment.
             </p>
-            <Link to="/drives" className="btn btn-primary btn-pill px-6">
+            <Link to={embedded ? "/#drives" : "/drives"} preventScrollReset className="btn btn-primary btn-pill px-6">
               Check Active Drives
             </Link>
           </div>
         )}
       </div>
+      {embedded && items.length > 3 && <div className="workspace-preview-link"><Link className="btn btn-outline-primary" to="/drives/results">View all results</Link></div>}
+      {!embedded && <Pagination page={safePage} pages={pages} onChange={setPage} label="Result pages" />}
     </div>
   );
 }

@@ -1,0 +1,35 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const express = require("express");
+const User = require("../models/user");
+const router = require("../routes/coordinators");
+
+test("only the TPO can create a coordinator and the password is not returned", async (t) => {
+  const originals = { find: User.find, exists: User.exists, findOne: User.findOne, save: User.prototype.save };
+  let saved;
+  User.find = () => ({ lean: async () => [] });
+  User.exists = async () => false;
+  User.findOne = async () => null;
+  User.prototype.save = async function () { saved = this; return this; };
+  const app = express();
+  app.use(express.json());
+  app.use((req, res, next) => { req.isAuthenticated = () => Boolean(req.get("x-role")); req.user = req.isAuthenticated() ? { role: req.get("x-role") } : null; next(); });
+  app.use("/coordinators", router);
+  const server = app.listen(0, "127.0.0.1");
+  await new Promise((resolve) => server.once("listening", resolve));
+  t.after(() => { server.close(); Object.assign(User, { find: originals.find, exists: originals.exists, findOne: originals.findOne }); User.prototype.save = originals.save; });
+  const url = `http://127.0.0.1:${server.address().port}/coordinators`;
+  const data = { username: "newcoord", fullName: "Test Coordinator", email: "test@pccoepune.org", password: "test-password", role: "tpo" };
+  const send = (role) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json", ...(role ? { "x-role": role } : {}) }, body: JSON.stringify(data) });
+  assert.equal((await send()).status, 401);
+  assert.equal((await send("student")).status, 403);
+  assert.equal((await send("coordinator")).status, 403);
+  const response = await send("tpo");
+  assert.equal(response.status, 201);
+  assert.equal(saved.role, "coordinator");
+  assert.equal(saved.verifyPassword("test-password"), true);
+  const body = await response.json();
+  assert.equal(body.coordinator.email, "test@pccoepune.org");
+  assert.equal(JSON.stringify(body).includes("test-password"), false);
+  assert.equal(JSON.stringify(body).includes("passwordHash"), false);
+});

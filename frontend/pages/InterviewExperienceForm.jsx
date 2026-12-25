@@ -112,7 +112,7 @@ export default function InterviewExperienceForm() {
           </div>
           <h1>Help the next candidate prepare.</h1>
           <p>
-            No account is required. Share the rounds, questions, and advice you
+            Share the rounds, questions, and advice you
             wish you had before your interview.
           </p>
         </div>
@@ -129,36 +129,7 @@ export default function InterviewExperienceForm() {
         noValidate
       >
         <input type="hidden" name="content" value={content} />
-        <div className="grid-row gutter-4 mb-6">
-          <div className="md:w-6/12">
-            <label htmlFor="experience-name" className="form-label">
-              Your name
-            </label>
-            <input
-              id="experience-name"
-              name="name"
-              type="text"
-              className="form-control"
-              maxLength="80"
-              placeholder="e.g. Aarav Sharma"
-              required
-            />
-          </div>
-          <div className="md:w-6/12">
-            <label htmlFor="experience-email" className="form-label">
-              Email address
-            </label>
-            <input
-              id="experience-email"
-              name="email"
-              type="email"
-              className="form-control"
-              maxLength="160"
-              placeholder="you@example.com"
-              required
-            />
-          </div>
-        </div>
+        <p className="text-muted mb-4">Your signed-in student account will be credited as the author.</p>
 
         <div className="markdown-editor">
           <div className="markdown-editor-topbar">

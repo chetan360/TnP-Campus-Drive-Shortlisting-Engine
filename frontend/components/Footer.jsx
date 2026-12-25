@@ -1,22 +1,16 @@
 import React from "react";
+import { Link } from "react-router-dom";
 
 export default function Footer() {
   return (
     <>
-      <footer className="lampzi-footer mt-auto text-center">
-        <div className="page-container flex flex-wrap justify-between items-center">
-          <div className="flex items-center text-muted text-[.875em]">
-            <span className="text-primary me-2">
-              <i className="fa-solid fa-sun-plant-wilt"></i>
-            </span>
-            <span>
-              &copy; {new Date().getFullYear()} TnP Campus Drive Shortlisting
-              Engine &bull; Training & Placement Cell
-            </span>
-          </div>
-          <div className="text-[.875em] text-muted mt-2 md:mt-0">
-            <span className="badge badge-sage">CampusFlow 2.0</span>
-          </div>
+      <footer className="lampzi-footer cf-footer mt-auto">
+        <div className="page-container cf-footer-inner">
+          <Link className="cf-footer-brand" to="/#home" aria-label="CampusFlow home">
+            <span className="cf-footer-mark"><i className="fa-solid fa-layer-group" aria-hidden="true" /></span>
+            Campus<span className="cf-footer-accent">Flow</span>
+          </Link>
+          <p>&copy; {new Date().getFullYear()} TnP Campus Drive Shortlisting Engine &bull; Training &amp; Placement Cell</p>
         </div>
       </footer>
 

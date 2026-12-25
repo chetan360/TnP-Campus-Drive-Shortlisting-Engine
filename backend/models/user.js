@@ -4,9 +4,12 @@ const mongoose = require("mongoose");
 const userSchema = new mongoose.Schema({
   username: { type: String, required: true, unique: true, trim: true },
   email: { type: String, required: true, unique: true, trim: true },
+  fullName: { type: String, trim: true, maxlength: 80 },
   googleId: { type: String, unique: true, sparse: true },
   passwordHash: String,
   passwordSalt: String,
+  role: { type: String, enum: ["student", "coordinator", "tpo"], default: "student" },
+  student: { type: mongoose.Schema.Types.ObjectId, ref: "Student" },
 });
 
 userSchema.methods.setPassword = function (password) {

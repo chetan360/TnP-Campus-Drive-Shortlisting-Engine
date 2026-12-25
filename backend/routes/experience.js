@@ -2,6 +2,7 @@ const express = require("express");
 const InterviewExperience = require("../models/InterviewExperience");
 const renderReact = require("../utils/renderReact");
 const ExpressError = require("../utils/ExpressError");
+const { isStudent } = require("../middleware");
 
 const router = express.Router();
 
@@ -19,14 +20,14 @@ router.get("/", async (req, res, next) => {
   }
 });
 
-router.get("/new", (req, res) =>
+router.get("/new", isStudent, (req, res) =>
   renderReact(res, "InterviewExperienceForm"),
 );
 
-router.post("/", async (req, res, next) => {
+router.post("/", isStudent, async (req, res, next) => {
   try {
-    const name = String(req.body.name || "").trim();
-    const email = String(req.body.email || "").trim();
+    const name = String(req.user.fullName || req.user.username || "").trim();
+    const email = String(req.user.email || "").trim();
     const content = String(req.body.content || "").trim();
 
     if (!name || !email || !content) {
@@ -38,6 +39,7 @@ router.post("/", async (req, res, next) => {
       name,
       email,
       content,
+      author: req.user._id,
     });
     req.flash("success", "Thank you! Your interview experience is now live.");
     return res.redirect(`/experiences/${experience._id}`);

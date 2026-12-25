@@ -1,7 +1,8 @@
 const express = require("express");
 const router = express.Router();
 const driveController = require("../controllers/driveController");
-const { isLoggedIn } = require("../middleware");
+const { isCoordinator: isLoggedIn } = require("../middleware");
+const { isStudent: isAuthenticated } = require("../middleware");
 
 // Public drive listings
 router.get("/", driveController.getAllDrives);
@@ -24,7 +25,7 @@ router.put("/:id", isLoggedIn, driveController.updateDrive);
 router.delete("/:id", isLoggedIn, driveController.deleteDrive);
 
 // Student application routes
-router.get("/:id/apply", driveController.renderApplyForm);
-router.post("/:id/apply", driveController.submitApplication);
+router.get("/:id/apply", isAuthenticated, driveController.renderApplyForm);
+router.post("/:id/apply", isAuthenticated, driveController.submitApplication);
 
 module.exports = router;

@@ -35,6 +35,17 @@ app.use((req, res, next) => {
   return next();
 });
 
+// Reject browser-originated writes from unrelated sites. Requests without an
+// Origin header (such as same-origin tools or server clients) still use auth.
+app.use((req, res, next) => {
+  if (["GET", "HEAD", "OPTIONS"].includes(req.method)) return next();
+  const origin = req.get("Origin")?.replace(/\/$/, "");
+  if (!origin) return next();
+  const ownOrigin = `${req.protocol}://${req.get("host")}`;
+  if (origin === ownOrigin || allowedOrigins.includes(origin) || origin === frontendUrl) return next();
+  return res.status(403).json({ error: "Request origin is not allowed." });
+});
+
 app.use((req, res, next) => {
   if (!frontendUrl) return next();
   const redirect = res.redirect.bind(res);
@@ -55,9 +66,7 @@ const session = require("express-session");
 const MongoStore = require("connect-mongo");
 const passport = require("passport");
 const LocalStrategy = require("passport-local").Strategy;
-const GoogleStrategy = require("passport-google-oauth20").Strategy;
 const User = require("./models/user.js");
-const { addUsername } = require("./utils/usernameBloomFilter");
 const authRouter = require("./routes/auth");
 const shortlistingRouter = require("./routes/shortlist");
 const driveRouter = require("./routes/drive");
@@ -65,8 +74,10 @@ const experienceRouter = require("./routes/experience");
 const chatRouter = require("./routes/chat");
 const readinessRouter = require("./routes/readiness");
 const feedbackRouter = require("./routes/feedback");
+const studentsRouter = require("./routes/students");
+const coordinatorsRouter = require("./routes/coordinators");
 const { getAdminDashboard, submitApplication } = require("./controllers/driveController");
-const { isLoggedIn, saveRedirectUrl } = require("./middleware");
+const { isCoordinator, isStudent, isTpo, saveRedirectUrl } = require("./middleware");
 const ExpressError = require("./utils/ExpressError");
 
 const dbUrl = process.env.DB_URL;
@@ -123,7 +134,11 @@ app.use((req, res, next) => {
 passport.use(
   new LocalStrategy(async (username, password, done) => {
     try {
-      const user = await User.findOne({ username });
+      const identifier = String(username || "").trim();
+      const escaped = identifier.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const user = await User.findOne(identifier.includes("@")
+        ? { email: { $regex: `^${escaped}$`, $options: "i" } }
+        : { username: identifier });
       if (!user || !(await user.verifyPassword(password))) {
         return done(null, false, { message: "Invalid username or password" });
       }
@@ -134,37 +149,6 @@ passport.use(
   })
 );
 
-if (
-  process.env.GOOGLE_CLIENT_ID &&
-  process.env.GOOGLE_CLIENT_SECRET &&
-  process.env.GOOGLE_CALLBACK_URL
-) {
-  passport.use(
-    new GoogleStrategy(
-      {
-        clientID: process.env.GOOGLE_CLIENT_ID,
-        clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-        callbackURL: process.env.GOOGLE_CALLBACK_URL,
-      },
-      async (accessToken, refreshToken, profile, done) => {
-        try {
-          let user = await User.findOne({ googleId: profile.id });
-          if (!user) {
-            user = await User.create({
-              username: profile.displayName,
-              email: profile.emails?.[0]?.value,
-              googleId: profile.id,
-            });
-            addUsername(user.username);
-          }
-          return done(null, user);
-        } catch (err) {
-          return done(err);
-        }
-      }
-    )
-  );
-}
 
 // Serialize and deserialize user
 passport.serializeUser((user, done) => {
@@ -193,15 +177,21 @@ app.use("/experiences", experienceRouter);
 app.use("/chat", chatRouter);
 app.use("/readiness", readinessRouter);
 app.use("/feedback", feedbackRouter);
+app.use("/admin/students", studentsRouter);
+app.use("/admin/coordinators/api", coordinatorsRouter);
 
 // Drive route aliases
 app.get("/drive/apply", (req, res) => res.redirect("/drives"));
 app.get("/drive/result", (req, res) => res.redirect("/drives/results"));
 app.get("/drive/apply/:id", (req, res) => res.redirect(`/drives/${req.params.id}/apply`));
-app.post("/drive/apply/:id", submitApplication);
+app.post("/drive/apply/:id", isStudent, submitApplication);
 
 // Admin dashboard shortcut route
-app.get("/admin/dashboard", isLoggedIn, getAdminDashboard);
+app.get("/admin/dashboard", isCoordinator, getAdminDashboard);
+app.get("/admin/drives", isCoordinator, getAdminDashboard);
+app.get("/admin/manage-students", isCoordinator, (req, res) => renderReact(res, "ManageStudents"));
+app.get("/admin/feedback", isCoordinator, (req, res) => renderReact(res, "AdminFeedback"));
+app.get("/admin/coordinators", isTpo, (req, res) => renderReact(res, "ManageCoordinators"));
 
 // Browser routes are handled by React Router after Express serves the SPA shell.
 app.get("/favicon.ico", (req, res) => res.status(204).end());

@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { apiUrl } from "../api";
 
-export default function Application({ drive }) {
+export default function Application({ drive, currentUser }) {
   return (
     <div className="page-container py-12">
       <div className="grid-row justify-center">
@@ -55,6 +55,8 @@ export default function Application({ drive }) {
                   className="form-control"
                   id="name"
                   name="name"
+                  defaultValue={currentUser?.fullName || ""}
+                  readOnly={Boolean(currentUser?.fullName)}
                   autoComplete="name"
                   required
                   placeholder="e.g. Chetan Mankar"

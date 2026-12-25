@@ -1,6 +1,7 @@
 import React from "react";
 import ExportShortlist from "../components/ExportShortlist";
 import { Link } from "react-router-dom";
+import Pagination from "../components/Pagination";
 
 export default function DriveShortlist({
   drive,
@@ -8,6 +9,9 @@ export default function DriveShortlist({
   filterScope,
   totalApplicants,
 }) {
+  const [page, setPage] = React.useState(1);
+  const pages = Math.max(1, Math.ceil((shortlistedStudents?.length || 0) / 10));
+  const safePage = Math.min(page, pages);
   return (
     <div className="page-container py-6">
       <div className="flex flex-wrap justify-between items-center mb-6 pb-2 border-b">
@@ -155,10 +159,10 @@ export default function DriveShortlist({
                   </tr>
                 </thead>
                 <tbody>
-                  {shortlistedStudents.map((student, index) => {
+                  {shortlistedStudents.slice((safePage - 1) * 10, safePage * 10).map((student, index) => {
                     return (
                       <tr key={student._id}>
-                        <td className="ps-6 text-muted">{index + 1}</td>
+                        <td className="ps-6 text-muted">{(safePage - 1) * 10 + index + 1}</td>
                         <td>
                           <div className="font-bold text-dark text-base">
                             {student.name}
@@ -224,6 +228,7 @@ export default function DriveShortlist({
             </div>
           )}
         </div>
+        <Pagination page={safePage} pages={pages} onChange={setPage} label="Shortlisted candidate pages" />
       </div>
     </div>
   );

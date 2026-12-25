@@ -1,8 +1,26 @@
 const express = require("express");
 const Feedback = require("../models/Feedback");
+const { isCoordinator } = require("../middleware");
 
 const router = express.Router();
 const requests = new Map();
+
+router.get("/admin", isCoordinator, async (req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  try {
+    const rawPage = String(req.query.page || "1");
+    if (!/^[1-9]\d{0,5}$/.test(rawPage)) return res.status(400).json({ message: "Invalid page number." });
+    const page = Number(rawPage);
+    const limit = 20;
+    const [items, total] = await Promise.all([
+      Feedback.find({}).select("name email category rating message emailStatus createdAt").sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+      Feedback.countDocuments(),
+    ]);
+    return res.json({ items, page, total, limit });
+  } catch (error) {
+    return next(error);
+  }
+});
 
 function rateLimit(req, res, next) {
   const key = req.ip || req.socket.remoteAddress || "unknown";

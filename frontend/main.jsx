@@ -29,6 +29,11 @@ import InterviewExperienceDetail from "./pages/InterviewExperienceDetail";
 import ZeroTwoChat from "./components/ZeroTwoChat";
 import Readiness from "./pages/Readiness";
 import { syncMotionPreference } from "./motion";
+import WorkspaceLayout from "./components/WorkspaceLayout";
+import ManageStudents from "./components/ManageStudents";
+import AdminFeedback from "./components/AdminFeedback";
+import ManageCoordinators from "./components/ManageCoordinators";
+import ChangePassword from "./pages/ChangePassword";
 
 syncMotionPreference();
 window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", syncMotionPreference);
@@ -37,7 +42,12 @@ const routes = [
   ["/", Home],
   ["/auth/login", Login],
   ["/auth/signup", Signup],
+  ["/auth/change-password", ChangePassword],
   ["/admin/dashboard", Dashboard],
+  ["/admin/drives", Dashboard],
+  ["/admin/manage-students", ManageStudents],
+  ["/admin/feedback", AdminFeedback],
+  ["/admin/coordinators", ManageCoordinators],
   ["/drives", DriveCatalog],
   ["/drives/new", DriveForm],
   ["/drives/results", Results],
@@ -65,11 +75,15 @@ async function loadPage({ request }) {
   if (response.status === 401) {
     throw redirect("/auth/login");
   }
+  if (response.status === 403) {
+    return { page: "ErrorPage", data: { message: "You do not have access to this page." }, messages: {}, currentUser: null };
+  }
   const page = await response.json();
   if (response.redirected && response.url !== request.url) {
     const url = new URL(response.url);
     throw redirect(url.pathname + url.search);
   }
+  if (requestUrl.pathname === "/" && page.currentUser) throw redirect(["tpo", "coordinator"].includes(page.currentUser.role) ? "/admin/dashboard" : "/drives");
   return page;
 }
 
@@ -88,6 +102,13 @@ function Layout({ component }) {
   const location = useLocation();
   const Page = page === "ErrorPage" ? ErrorPage : component;
   const isAuth = Page === Login || Page === Signup;
+  if (currentUser && !isAuth) return <WorkspaceLayout currentUser={currentUser}>
+    <main id="main-content" className="workspace-content cf-interior-main" onSubmit={validate}>
+      <Flash messages={messages} />
+      <Page {...data} currentUser={currentUser} />
+    </main>
+    <ScrollRestoration />
+  </WorkspaceLayout>;
   return (
     <React.Fragment key={location.pathname}>
       <Navbar currentUser={currentUser} isHome={Page === Home} />

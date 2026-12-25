@@ -4,7 +4,7 @@ const {
   shortlistStudents,
   renderShortlistPage,
 } = require("../controllers/shortlistController");
-const { isLoggedIn } = require("../middleware");
+const { isCoordinator: isLoggedIn } = require("../middleware");
 
 router.get("/", isLoggedIn, renderShortlistPage);
 

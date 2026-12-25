@@ -2,6 +2,7 @@ import React from "react";
 import ExportShortlist from "../components/ExportShortlist";
 import { Link } from "react-router-dom";
 import { apiFetch, apiUrl } from "../api";
+import Pagination from "../components/Pagination";
 
 export default function Shortlist({
   drives,
@@ -12,6 +13,9 @@ export default function Shortlist({
   const [cutoffs, setCutoffs] = React.useState(criteria);
   const [results, setResults] = React.useState(shortlisted);
   const [running, setRunning] = React.useState(false);
+  const [page, setPage] = React.useState(1);
+  const pages = Math.max(1, Math.ceil((results?.length || 0) / 10));
+  const safePage = Math.min(page, pages);
 
   async function runShortlisting(event) {
     event.preventDefault();
@@ -28,7 +32,7 @@ export default function Shortlist({
         body: new URLSearchParams(new FormData(form)),
       });
       const result = await response.json();
-      if (result.success) setResults(result.data);
+      if (result.success) { setResults(result.data); setPage(1); }
     } finally {
       setRunning(false);
     }
@@ -287,10 +291,10 @@ export default function Shortlist({
                     </tr>
                   </thead>
                   <tbody>
-                    {results.map((student, index) => {
+                    {results.slice((safePage - 1) * 10, safePage * 10).map((student, index) => {
                       return (
                         <tr key={student._id}>
-                          <td className="ps-6 text-muted">{index + 1}</td>
+                          <td className="ps-6 text-muted">{(safePage - 1) * 10 + index + 1}</td>
                           <td>
                             <div className="font-bold text-dark text-base">
                               {student.name}
@@ -355,6 +359,7 @@ export default function Shortlist({
               </div>
             )}
           </div>
+          <Pagination page={safePage} pages={pages} onChange={setPage} label="Shortlist result pages" />
         </div>
       ) : null}
     </div>

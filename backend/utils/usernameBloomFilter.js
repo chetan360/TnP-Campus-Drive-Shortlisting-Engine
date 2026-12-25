@@ -56,15 +56,17 @@ async function usernameExists(User, username) {
   const normalizedUsername = String(username).trim().toLowerCase();
   await initializeUsernameFilter(User);
 
-  // A negative Bloom-filter result guarantees absence from the seeded set.
-  if (!usernameFilter.mightContain(normalizedUsername)) return false;
-
-  // Bloom filters can return false positives, so confirm possible matches.
-  return Boolean(
+  // This filter is local to one process and may miss writes from another
+  // instance or a direct database update. Always confirm against MongoDB.
+  const exists = Boolean(
     await User.exists({
       username: { $regex: `^${escapeRegExp(normalizedUsername)}$`, $options: "i" },
     }),
   );
+  if (exists && !usernameFilter.mightContain(normalizedUsername)) {
+    usernameFilter.add(normalizedUsername);
+  }
+  return exists;
 }
 
 function addUsername(username) {

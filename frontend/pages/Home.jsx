@@ -5,7 +5,7 @@ import DriveCatalog from "./DriveCatalog";
 import Readiness from "./Readiness";
 import Results from "./Results";
 import InterviewExperiences from "./InterviewExperiences";
-import { motionPaused, scrollToSection, setMotionPaused, syncMotionPreference, systemReducesMotion } from "../motion";
+import { scrollToSection } from "../motion";
 
 const journeys = [
   { title: "Find your next opportunity", label: "For students", steps: [
@@ -33,24 +33,12 @@ const tools = [
 ];
 
 export default function Home({ currentUser }) {
-  const [active, setActive] = React.useState(0);
-  const [paused, setPaused] = React.useState(motionPaused);
-  const [systemPaused, setSystemPaused] = React.useState(systemReducesMotion);
   const [search, setSearch] = React.useState("");
   const [driveSearch, setDriveSearch] = React.useState({ value: "", revision: 0 });
   const location = useLocation();
   const navigate = useNavigate();
   const root = React.useRef(null);
-  const journey = journeys[active];
-  const coordinatorPath = currentUser ? "/admin/dashboard" : "/auth/login";
-  const advance = (offset) => setActive((current) => (current + offset + journeys.length) % journeys.length);
-
-  React.useEffect(() => {
-    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = (event) => { setSystemPaused(event.matches); setPaused(syncMotionPreference()); };
-    preference.addEventListener("change", update);
-    return () => preference.removeEventListener("change", update);
-  }, []);
+  const coordinatorPath = ["tpo", "coordinator"].includes(currentUser?.role) ? "/admin/dashboard" : "/auth/login";
 
   React.useEffect(() => {
     if (!("IntersectionObserver" in window)) return;
@@ -79,42 +67,25 @@ export default function Home({ currentUser }) {
   }
 
   return (
-    <div className={`cf-home ${paused ? "cf-motion-paused" : ""}`} ref={root}>
+    <div className="cf-home" ref={root}>
       <section className="cf-hero" id="home" data-section="home">
-        <div className="cf-ambient" aria-hidden="true"><i/><i/><i/><i/><i/><i/><i/><i/></div>
-        <div className="cf-shell cf-hero-grid">
-          <div className="cf-hero-copy">
-            <div className="cf-film-copy">
-            <p className="cf-kicker"><span /> Training &amp; Placement</p>
-            <h1><span className="cf-mask"><span>Your future.</span></span><span className="cf-mask"><em>In focus.</em></span></h1>
-            <p className="cf-hero-description">{journeys[0].description}</p>
-            <div className="cf-actions">
-              <Link className="cf-button cf-button-accent" preventScrollReset to="/#drives">Explore campus drives <i aria-hidden="true" className="fa-solid fa-arrow-right" /></Link>
-              <Link className="cf-button cf-button-outline" preventScrollReset to="/#readiness">Check my eligibility <i aria-hidden="true" className="fa-solid fa-arrow-right" /></Link>
-            </div>
-            </div>
-            <form onSubmit={submitSearch} className="cf-search">
-              <i className="fa-solid fa-magnifying-glass" />
-              <input name="search" aria-label="Search campus drives" placeholder="Search companies or roles" value={search} onChange={(event) => setSearch(event.target.value)} />
-              <button type="submit" aria-label="Search"><i className="fa-solid fa-arrow-right" /></button>
-            </form>
+        <div className="cf-shell cf-hero-inner">
+          <p className="cf-hero-eyebrow"><span /> YOUR CAMPUS PLACEMENT PLATFORM</p>
+          <h1>Make your next<br /><em>move count.</em></h1>
+          <p className="cf-hero-description">Find campus opportunities, understand your eligibility, and prepare for what comes next — all in one place.</p>
+          <div className="cf-actions">
+            <Link className="cf-button cf-button-accent" preventScrollReset to="/#drives">Explore campus drives <i aria-hidden="true" className="fa-solid fa-arrow-right" /></Link>
+            <Link className="cf-button cf-button-outline" preventScrollReset to="/#readiness">Check your eligibility</Link>
           </div>
-          <div className="cf-preview">
-            <div className="cf-preview-top"><span className="cf-preview-mark"><i className="fa-solid fa-layer-group" /> CampusFlow</span><span className="cf-preview-caption">Placement journey</span></div>
-            <div className="cf-preview-tabs" role="group" aria-label="Choose a placement journey">
-              {journeys.map((item, index) => <button key={item.label} type="button" aria-pressed={active === index} onClick={() => setActive(index)}>{item.label}</button>)}
+          <form onSubmit={submitSearch} className="cf-search"><i className="fa-solid fa-magnifying-glass" aria-hidden="true" /><input name="search" aria-label="Search campus drives" placeholder="Search companies or roles" value={search} onChange={(event) => setSearch(event.target.value)} /><button type="submit" aria-label="Search drives"><i className="fa-solid fa-arrow-right" aria-hidden="true" /></button></form>
+          <div className="cf-hero-showcase">
+            <div className="cf-showcase-heading"><div><span className="cf-showcase-icon"><i className="fa-solid fa-briefcase" aria-hidden="true" /></span><div><strong>Your placement journey</strong><small>A clear path from discovery to application</small></div></div><span className="cf-showcase-label">CAMPUSFLOW</span></div>
+            <div className="cf-showcase-steps">
+              {journeys[0].steps.map(([icon, title, description]) => <div className="cf-showcase-step" key={title}><span><i className={`fa-solid ${icon}`} aria-hidden="true" /></span><div><strong>{title}</strong><p>{description}</p></div></div>)}
             </div>
-            <div className="cf-preview-body" key={active} aria-live="polite">
-              <h2>{journey.title}</h2>
-              <ol className="cf-journey">
-                {journey.steps.map(([icon, title, description]) => <li key={title}><span className="cf-journey-icon"><i className={`fa-solid ${icon}`} /></span><div><strong>{title}</strong><p>{description}</p></div><i className="fa-solid fa-chevron-right cf-journey-chevron" /></li>)}
-              </ol>
-              <Link to={journey.to || coordinatorPath} preventScrollReset className="cf-preview-link">{journey.action} <i className="fa-solid fa-arrow-right" /></Link>
-            </div>
-            <div className="cf-film-controls"><button type="button" onClick={() => advance(-1)} aria-label="Previous placement journey"><i className="fa-solid fa-arrow-left"/></button><button type="button" onClick={() => advance(1)} aria-label="Next placement journey"><i className="fa-solid fa-arrow-right"/></button><button className="cf-motion-toggle" type="button" onClick={() => setPaused(setMotionPaused(!paused))} aria-pressed={paused} disabled={systemPaused}><i className={`fa-solid ${paused ? "fa-play" : "fa-pause"}`} aria-hidden="true"/> {systemPaused ? "Reduced motion" : paused ? "Enable motion" : "Pause motion"}</button></div>
+            <div className="cf-showcase-bottom"><span><i className="fa-solid fa-circle-check" aria-hidden="true" /> Your next opportunity starts here</span><Link to="/#drives" preventScrollReset>Browse drives <i className="fa-solid fa-arrow-right" aria-hidden="true" /></Link></div>
           </div>
         </div>
-        <div className="cf-shell cf-hero-bottom"><a href="#explore">Explore the platform <i className="fa-solid fa-arrow-down" /></a></div>
       </section>
       <section id="explore" className="cf-explore">
         <div className="cf-shell">
@@ -134,7 +105,7 @@ export default function Home({ currentUser }) {
           <div><p className="cf-kicker"><span /> Your placement assistant</p><h2>Meet Zero Two.</h2><p>Get answers about campus drives, eligibility and interview experiences using CampusFlow’s placement data. Your conversation stays temporary in your browser.</p><button className="cf-button cf-button-accent" type="button" onClick={() => window.dispatchEvent(new Event("campusflow:open-chat"))}>Ask Zero Two <i aria-hidden="true" className="fa-solid fa-arrow-right" /></button></div>
         </div>
       </section>
-      <section className="cf-coordinator"><div className="cf-shell cf-coordinator-inner"><div><h2>Less paperwork.<br />More placements.</h2><p>Manage campus drives, screen student applications and export candidate shortlists.</p></div><Link to={coordinatorPath} className="cf-button cf-button-dark">{currentUser ? "Open dashboard" : "Coordinator login"} <i className="fa-solid fa-arrow-right" /></Link></div></section>
+      <section className="cf-coordinator"><div className="cf-shell cf-coordinator-inner"><div><h2>Less paperwork.<br />More placements.</h2><p>Manage campus drives, screen student applications and export candidate shortlists.</p></div><Link to={coordinatorPath} className="cf-button cf-button-dark">{["tpo", "coordinator"].includes(currentUser?.role) ? "Open dashboard" : "Coordinator login"} <i className="fa-solid fa-arrow-right" /></Link></div></section>
     </div>
   );
 }

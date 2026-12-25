@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 
 const interviewExperienceSchema = new mongoose.Schema(
   {
+    author: { type: mongoose.Schema.Types.ObjectId, ref: "User", index: true },
     name: {
       type: String,
       required: true,

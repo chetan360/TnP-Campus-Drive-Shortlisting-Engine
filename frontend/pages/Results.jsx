@@ -1,7 +1,12 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import Pagination from "../components/Pagination";
 
 export default function Results({ drives, currentUser, embedded }) {
+  const [page, setPage] = React.useState(1);
+  const items = drives || [];
+  const pages = Math.max(1, Math.ceil(items.length / 9));
+  const safePage = Math.min(page, pages);
   const Heading = embedded ? "h2" : "h1";
   return (
     <div className="page-container py-12">
@@ -24,7 +29,7 @@ export default function Results({ drives, currentUser, embedded }) {
       <div className="grid-row gutter-4">
         {drives && drives.length > 0 ? (
           <>
-            {drives.map((drive) => {
+            {(embedded ? drives.slice(0, 3) : drives.slice((safePage - 1) * 9, safePage * 9)).map((drive) => {
               const isExpired = new Date(drive.deadline) < new Date();
               return (
                 <div key={drive._id} className="md:w-6/12 lg:w-4/12">
@@ -98,7 +103,7 @@ export default function Results({ drives, currentUser, embedded }) {
                     </div>
 
                     <div className="grid gap-2">
-                      {currentUser ? (
+                      {["tpo", "coordinator"].includes(currentUser?.role) ? (
                         <Link
                           to={`/drives/${drive._id}/shortlist`}
                           className="btn btn-primary btn-pill py-2"
@@ -136,6 +141,8 @@ export default function Results({ drives, currentUser, embedded }) {
           </div>
         )}
       </div>
+      {embedded && items.length > 3 && <div className="workspace-preview-link"><Link className="btn btn-outline-primary" to="/drives/results">View all results</Link></div>}
+      {!embedded && <Pagination page={safePage} pages={pages} onChange={setPage} label="Result pages" />}
     </div>
   );
 }

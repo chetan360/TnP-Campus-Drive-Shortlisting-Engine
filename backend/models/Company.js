@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 
 const companySchema = new mongoose.Schema(
   {
+    demoKey: { type: String, unique: true, sparse: true, select: false },
     name: { type: String, required: true },
     role: { type: String, required: true },
     criteria: {

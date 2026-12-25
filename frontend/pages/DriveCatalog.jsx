@@ -10,6 +10,7 @@ export default function DriveCatalog({ companies = [], currentUser, embedded, in
   const [search, setSearch] = React.useState(initialSearch ?? new URLSearchParams(location.search).get("search") ?? "");
   const [status, setStatus] = React.useState("all");
   const [sort, setSort] = React.useState("deadline");
+  const [page, setPage] = React.useState(1);
   const gridRef = React.useRef(null);
   React.useEffect(() => {
     const grid = gridRef.current;
@@ -30,6 +31,9 @@ export default function DriveCatalog({ companies = [], currentUser, embedded, in
     (status === "all" || (status === "closed" ? expired(drive) : !expired(drive)))
   ).sort((a, b) => sort === "name" ? (a.name || "").localeCompare(b.name || "") :
     Number(expired(a)) - Number(expired(b)) || new Date(a.deadline) - new Date(b.deadline));
+  React.useEffect(() => setPage(1), [search, status, sort]);
+  const totalPages = Math.max(1, Math.ceil(visible.length / 9));
+  const safePage = Math.min(page, totalPages);
   function reset() { setSearch(""); setStatus("all"); setSort("deadline"); }
   return (
     <div className="page-container cf-drive-catalog py-12">
@@ -55,7 +59,7 @@ export default function DriveCatalog({ companies = [], currentUser, embedded, in
       </div>
       <p className="cf-result-count" aria-live="polite">Showing {visible.length} of {companies.length} {companies.length === 1 ? "drive" : "drives"}</p>
       <div className="cf-drive-grid" ref={gridRef}>
-        {visible.map((company) => {
+        {(embedded ? visible.slice(0, 3) : visible.slice((safePage - 1) * 9, safePage * 9)).map((company) => {
           const isExpired = expired(company);
           const criteria = company.criteria || {};
           return <article className="cf-drive-card" key={company._id}>
@@ -78,7 +82,7 @@ export default function DriveCatalog({ companies = [], currentUser, embedded, in
             </div>
             <div className="cf-drive-actions">
               {isExpired ? <button className="btn btn-outline-secondary" disabled>Applications closed</button> : <Link className="btn btn-primary" to={`/drives/${company._id}/apply`}>Apply now <i className="fa-solid fa-arrow-right" aria-hidden="true" /></Link>}
-              {currentUser && <Link className="btn btn-outline-primary" to={`/drives/${company._id}/shortlist`}>Shortlist candidates</Link>}
+              {["tpo", "coordinator"].includes(currentUser?.role) && <Link className="btn btn-outline-primary" to={`/drives/${company._id}/shortlist`}>Shortlist candidates</Link>}
             </div>
           </article>;
         })}
@@ -89,6 +93,8 @@ export default function DriveCatalog({ companies = [], currentUser, embedded, in
           {companies.length ? <button type="button" className="btn btn-outline-primary" onClick={reset}>Reset filters</button> : currentUser && <Link to="/drives/new" className="btn btn-primary">Create a drive</Link>}
         </div>}
       </div>
+      {embedded && visible.length > 3 && <div className="workspace-preview-link"><Link to={`/drives${search ? `?search=${encodeURIComponent(search)}` : ""}`} className="btn btn-outline-primary">View all drives</Link></div>}
+      {!embedded && totalPages > 1 && <nav className="cf-feedback-pagination" aria-label="Drive pages"><button type="button" className="btn btn-outline-primary btn-sm" disabled={safePage === 1} onClick={() => setPage(safePage - 1)}>Previous</button><span>Page {safePage} of {totalPages}</span><button type="button" className="btn btn-outline-primary btn-sm" disabled={safePage === totalPages} onClick={() => setPage(safePage + 1)}>Next</button></nav>}
     </div>
   );
 }

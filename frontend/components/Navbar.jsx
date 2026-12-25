@@ -59,7 +59,7 @@ export default function Navbar({ currentUser, isHome }) {
   return (
     <>
     <a className="cf-skip-link" href="#main-content">Skip to main content</a>
-    <nav aria-label="Main navigation" ref={navRef} className={`navbar navbar-expand-lg lampzi-navbar cf-navbar sticky top-0 z-50 ${currentUser ? "cf-navbar-admin" : ""}`}>
+    <nav aria-label="Main navigation" ref={navRef} className={`navbar navbar-expand-lg lampzi-navbar cf-navbar sticky top-0 z-50 ${currentUser?.role === "coordinator" ? "cf-navbar-admin" : ""}`}>
       <div className="page-container">
         <Link className="navbar-brand" to="/">
           <span className="brand-icon">
@@ -131,7 +131,7 @@ export default function Navbar({ currentUser, isHome }) {
                     className="btn btn-sm btn-outline-primary btn-pill px-4"
                     to="/auth/login"
                   >
-                    Admin Login
+                    Login
                   </Link>
                 </li>
                 <li className="nav-item">
@@ -147,7 +147,7 @@ export default function Navbar({ currentUser, isHome }) {
           </ul>
         </div>
       </div>
-      {currentUser && <div className="cf-workspace-bar"><div className="cf-workspace-inner">
+      {currentUser?.role === "coordinator" && <div className="cf-workspace-bar"><div className="cf-workspace-inner">
         <span className="cf-workspace-label"><i className="fa-solid fa-layer-group" aria-hidden="true" /> Coordinator workspace</span>
         <NavLink to="/admin/dashboard" end><i className="fa-solid fa-gauge-high" aria-hidden="true" /> Dashboard</NavLink>
         <NavLink to="/drives/new"><i className="fa-solid fa-plus" aria-hidden="true" /> Create drive</NavLink>

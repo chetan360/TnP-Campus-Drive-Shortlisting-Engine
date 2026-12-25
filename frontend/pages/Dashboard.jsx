@@ -1,5 +1,5 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { apiUrl } from "../api";
 
 export default function Dashboard({
@@ -11,11 +11,16 @@ export default function Dashboard({
 }) {
   const [query, setQuery] = React.useState("");
   const [status, setStatus] = React.useState("all");
+  const [page, setPage] = React.useState(1);
+  const isDrivesPage = useLocation().pathname === "/admin/drives";
+  React.useEffect(() => setPage(1), [query, status]);
   const visibleDrives = drives.filter((drive) => {
     const closed = new Date(drive.deadline) < new Date();
     return [drive.name, drive.role].join(" ").toLowerCase().includes(query.trim().toLowerCase()) &&
       (status === "all" || (status === "closed" ? closed : !closed));
   });
+  const totalPages = Math.max(1, Math.ceil(visibleDrives.length / 10));
+  const safePage = Math.min(page, totalPages);
   return (
     <div className="page-container cf-dashboard py-6">
       <div className="cf-dashboard-heading mb-6">
@@ -32,10 +37,10 @@ export default function Dashboard({
               className="display-6 font-bold mb-1"
               style={{ color: "#264336" }}
             >
-              Welcome, {currentUser ? currentUser.username : "Coordinator"}
+              {isDrivesPage ? "Manage drives" : `Welcome, ${currentUser ? currentUser.username : "Coordinator"}`}
             </h1>
             <p className="text-muted mb-0">
-              You have <strong>{activeDrivesCount}</strong> active campus {activeDrivesCount === 1 ? "drive" : "drives"}
+              You have <strong>{activeDrivesCount}</strong> active campus {activeDrivesCount === 1 ? "drive" : "drives"}{" "}
               in your recruitment pipeline.
             </p>
           </div>
@@ -53,7 +58,7 @@ export default function Dashboard({
         </div>
       </div>
 
-      <div className="grid-row gutter-3 mb-6">
+      {!isDrivesPage && <div className="grid-row gutter-3 mb-6">
         <div className="md:w-4/12">
           <div className="stat-metric-card">
             <div className="flex items-center">
@@ -103,9 +108,11 @@ export default function Dashboard({
             </div>
           </div>
         </div>
-      </div>
+      </div>}
 
-      <div
+      {!isDrivesPage && <div className="workspace-quick-links"><h2>Quick actions</h2><div><Link to="/admin/drives"><i className="fa-solid fa-briefcase" aria-hidden="true" /><strong>Manage drives</strong><span>View and update recruitment drives</span></Link><Link to="/admin/manage-students"><i className="fa-solid fa-user-graduate" aria-hidden="true" /><strong>Manage students</strong><span>Review and update student profiles</span></Link><Link to="/admin/feedback"><i className="fa-solid fa-message" aria-hidden="true" /><strong>Feedback</strong><span>Read messages from CampusFlow users</span></Link></div></div>}
+
+      {isDrivesPage && <div
         className="card  shadow-sm rounded-2xl overflow-hidden"
         style={{ border: "1px solid #e5ede8" }}
       >
@@ -148,7 +155,7 @@ export default function Dashboard({
                   </tr>
                 </thead>
                 <tbody>
-                  {visibleDrives.map((drive) => {
+                  {visibleDrives.slice((safePage - 1) * 10, safePage * 10).map((drive) => {
                     const isExpired = new Date(drive.deadline) < new Date();
                     return (
                       <tr key={drive._id}>
@@ -281,7 +288,8 @@ export default function Dashboard({
             </div>
           )}
         </div>
-      </div>
+      {totalPages > 1 && <nav className="cf-feedback-pagination" aria-label="Drive pages"><button className="btn btn-outline-primary btn-sm" type="button" disabled={safePage === 1} onClick={() => setPage(safePage - 1)}>Previous</button><span>Page {safePage} of {totalPages}</span><button className="btn btn-outline-primary btn-sm" type="button" disabled={safePage === totalPages} onClick={() => setPage(safePage + 1)}>Next</button></nav>}
+      </div>}
     </div>
   );
 }

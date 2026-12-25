@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import Pagination from "../components/Pagination";
 import {
   getMarkdownExcerpt,
   getMarkdownTitle,
@@ -8,12 +9,16 @@ import {
 export default function InterviewExperiences({ experiences = [], embedded }) {
   const Heading = embedded ? "h2" : "h1";
   const [search, setSearch] = React.useState("");
+  const [page, setPage] = React.useState(1);
+  React.useEffect(() => setPage(1), [search]);
   const filteredExperiences = experiences.filter((experience) =>
     [experience.name, experience.content]
       .join(" ")
       .toLowerCase()
       .includes(search.toLowerCase()),
   );
+  const pages = Math.max(1, Math.ceil(filteredExperiences.length / 9));
+  const safePage = Math.min(page, pages);
 
   return (
     <div className="page-container py-12 experience-page">
@@ -50,7 +55,7 @@ export default function InterviewExperiences({ experiences = [], embedded }) {
 
       {filteredExperiences.length ? (
         <div className="grid-row gutter-4">
-          {filteredExperiences.map((experience) => (
+          {(embedded ? filteredExperiences.slice(0, 3) : filteredExperiences.slice((safePage - 1) * 9, safePage * 9)).map((experience) => (
             <article key={experience._id} className="md:w-6/12 lg:w-4/12">
               <div className="experience-card h-full">
                 <div className="experience-card-icon">
@@ -94,6 +99,8 @@ export default function InterviewExperiences({ experiences = [], embedded }) {
           <p className="text-muted">Try another search or share the first story.</p>
         </div>
       )}
+      {embedded && filteredExperiences.length > 3 && <div className="workspace-preview-link"><Link className="btn btn-outline-primary" to="/experiences">View all stories</Link></div>}
+      {!embedded && <Pagination page={safePage} pages={pages} onChange={setPage} label="Interview story pages" />}
     </div>
   );
 }
